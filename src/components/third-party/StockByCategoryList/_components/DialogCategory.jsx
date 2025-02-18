@@ -14,30 +14,38 @@ return (
           value={currentGroup.name}
           onChange={(e) => setCurrentGroup({ ...currentGroup, name: e.target.value })}
         />
-        <TextField
-          label="Identifier"
-          fullWidth
-          value={currentGroup.identifier}
-          onChange={(e) => setCurrentGroup({ ...currentGroup, identifier: e.target.value })}
-        />
-        <TextField
-          label="Categoria"
-          fullWidth
-          value={currentGroup.category}
-          onChange={(e) => setCurrentGroup({ ...currentGroup, category: e.target.value })}
-        />
-        <TextField
-          label="Cor"
-          fullWidth
-          value={currentGroup.color}
-          onChange={(e) => setCurrentGroup({ ...currentGroup, color: e.target.value })}
-        />
-        <TextField
-          label="Tamanho"
-          fullWidth
-          value={currentGroup.size}
-          onChange={(e) => setCurrentGroup({ ...currentGroup, size: e.target.value })}
-        />
+        {!isEditing && (
+          <>
+            <TextField
+              label="Identifier"
+              disabled={isEditing}
+              fullWidth
+              value={currentGroup.identifier}
+              onChange={(e) => setCurrentGroup({ ...currentGroup, identifier: e.target.value })}
+            />
+            <TextField
+              label="Categoria"
+              disabled={isEditing}
+              fullWidth
+              value={currentGroup.category}
+              onChange={(e) => setCurrentGroup({ ...currentGroup, category: e.target.value })}
+            />
+            <TextField
+              label="Cor"
+              disabled={isEditing}
+              fullWidth
+              value={currentGroup.color}
+              onChange={(e) => setCurrentGroup({ ...currentGroup, color: e.target.value })}
+            />
+            <TextField
+              label="Tamanho"
+              disabled={isEditing}
+              fullWidth
+              value={currentGroup.size}
+              onChange={(e) => setCurrentGroup({ ...currentGroup, size: e.target.value })}
+            />
+          </>
+        )}
         <TextField
           label="Estoque"
           fullWidth

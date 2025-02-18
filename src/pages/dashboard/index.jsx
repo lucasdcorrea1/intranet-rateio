@@ -19,7 +19,7 @@ import MonthlyBarChart from '../../components/_shared/charts/MonthlyBarChart';
 import ReportAreaChart from '../../components/_shared/charts/ReportAreaChart';
 import UniqueVisitorCard from '../../components/_shared/cards/UniqueVisitorCard';
 
-import OrdersTable from '../../components/_shared/table/ProductsTable';
+import OrdersTable from '../../components/third-party/ProductsList/ProductsList';
 
 // assets
 import GiftOutlined from '@ant-design/icons/GiftOutlined';

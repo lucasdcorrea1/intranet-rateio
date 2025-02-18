@@ -21,14 +21,23 @@ import {
   DialogActions,
   Chip,
   TablePagination,
-  Autocomplete
+  Autocomplete,
+  Paper,
+  TableSortLabel,
+  FormControl,
+  Select,
+  MenuItem,
+  IconButton,
+  InputLabel
 } from '@mui/material';
-import StockGroupSelectorModal from '../modal/StockGroupSelectorModal';
+import StockGroupSelectorModal from '../../_shared/modal/StockGroupSelectorModal';
+import DialogCategory from '../StockByCategoryList/_components/DialogCategory';
+import api from 'utils/api';
+import { SearchOutlined } from '@ant-design/icons';
+
 
 const API_BASE_URL = 'http://localhost:8080';
 
-// ... (suas funções de ordenação, TabelaCabecalho, etc.)
-// Cabeçalho da Tabela com Checkbox
 
 function distinctValues(array, fieldPath) {
   const set = new Set();
@@ -43,26 +52,33 @@ function distinctValues(array, fieldPath) {
   return Array.from(set);
 }
 
-// Funções de ordenação
-function descendingComparator(a, b, orderBy) {
-  if (b[orderBy] < a[orderBy]) return -1;
-  if (b[orderBy] > a[orderBy]) return 1;
-  return 0;
-}
 
-
-// Cabeçalhos da tabela
 const headCells = [
   { id: 'sku', align: 'left', disablePadding: false, label: 'SKU' },
   { id: 'title', align: 'left', disablePadding: true, label: 'Título' },
   { id: 'estoque', align: 'right', disablePadding: false, label: 'Estoque' },
-  // { id: 'precoPromocional', align: 'right', disablePadding: false, label: 'Preço Promocional' },
   { id: 'categories', align: 'left', disablePadding: false, label: 'Grupo' },
-  // { id: 'urlCompra', align: 'left', disablePadding: false, label: 'URL de Compra' }
 ];
 
+// function distinctValues(array, fieldPath) {
+//   const set = new Set();
+//   array.forEach((item) => {
+//     const fields = fieldPath.split('.');
+//     let value = item;
+//     fields.forEach((field) => {
+//       value = value ? value[field] : undefined;
+//     });
+//     if (value) set.add(value);
+//   });
+//   return Array.from(set);
+// }
 
-function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllClick }) {
+
+function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllClick, onRequestSort }) {
+  const createSortHandler = (property) => (event) => {
+    onRequestSort(event, property);
+  };
+
   return (
     <TableHead>
       <TableRow>
@@ -72,7 +88,7 @@ function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllCli
             indeterminate={numSelected > 0 && numSelected < rowCount}
             checked={rowCount > 0 && numSelected === rowCount}
             onChange={onSelectAllClick}
-            inputProps={{ 'aria-label': 'selecionar todos os produtos' }}
+            inputProps={{ 'aria-label': 'selecionar todos os grupos' }}
           />
         </TableCell>
         {headCells.map((headCell) => (
@@ -82,63 +98,95 @@ function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllCli
             padding={headCell.disablePadding ? 'none' : 'normal'}
             sortDirection={orderBy === headCell.id ? order : false}
           >
-            {headCell.label}
+            <TableSortLabel
+              active={orderBy === headCell.id}
+              direction={orderBy === headCell.id ? order : 'asc'}
+              onClick={createSortHandler(headCell.id)}
+            >
+              {headCell.label}
+            </TableSortLabel>
           </TableCell>
         ))}
+        {/* <TableCell>Ações</TableCell> */}
       </TableRow>
     </TableHead>
   );
 }
 
 TabelaCabecalho.propTypes = {
-  order: PropTypes.any,
-  orderBy: PropTypes.string,
   numSelected: PropTypes.number.isRequired,
   rowCount: PropTypes.number.isRequired,
-  onSelectAllClick: PropTypes.func.isRequired
+  onSelectAllClick: PropTypes.func.isRequired,
+  order: PropTypes.oneOf(['asc', 'desc']).isRequired,
+  orderBy: PropTypes.string.isRequired,
+  onRequestSort: PropTypes.func.isRequired
 };
-
-
-export default function TabelaProdutos() {
-  // Estados para ordenação, seleção, filtros e paginação
+export default function ProductsList() {
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('sku');
   const [produtos, setProdutos] = useState([]);
+// Logo após os outros estados:
+  const [stockGroupsData, setStockGroupsData] = useState([]);
+  const [appliedFilters, setAppliedFilters] = useState({
+    search: '',
+    filterCategories: [],
+    filterColors: [],
+    filterSizes: [],
+    stockOperator: 'igual',
+    stockValue: '',
+    filtroCategoria: 'Todos'
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
-  // Para filtros de stockGroup (categoria, cor, tamanho), se usar seleção múltipla:
-  const [filterCategories, setFilterCategories] = useState([]); // array de strings
+  const [filterCategories, setFilterCategories] = useState([]);
   const [filterColors, setFilterColors] = useState([]);
   const [filterSizes, setFilterSizes] = useState([]);
-  // Para estoque, mantenha os mesmos:
-  const [stockOperator, setStockOperator] = useState('igual'); // "maior", "igual" ou "menor"
-  const [stockValue, setStockValue] = useState('');
-  
+
   const [filtroCategoria, setFiltroCategoria] = useState('Todos');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  // Estados para modais
   const [modalAgruparAberta, setModalAgruparAberta] = useState(false);
   const [modalRemoverAberta, setModalRemoverAberta] = useState(false);
   const [produtoParaRemover, setProdutoParaRemover] = useState(null);
   const [categoriaParaRemover, setCategoriaParaRemover] = useState('');
 
-  // Estados para agrupamento em massa com StockGroup
   const [selectedStockGroup, setSelectedStockGroup] = useState('');
   const [selected, setSelected] = useState([]);
 
-  // Função para buscar produtos do backend com paginação
+  const [dialogCategoryOpen, setDialogCategoryOpen] = useState(false);
+  const [groupToEdit, setGroupToEdit] = useState(null);
+  
+
+  const [stockOperator, setStockOperator] = useState('igual');
+  const [stockValue, setStockValue] = useState('');
+
+
+  const handleOpenDialogCategory = (group) => {
+    setGroupToEdit(group);
+    setDialogCategoryOpen(true);
+  };
+  
+  const handleCloseDialogCategory = () => {
+    setDialogCategoryOpen(false);
+  };
+
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API_BASE_URL}/products`, {
+      const response = await api.get(`${API_BASE_URL}/products`, {
         params: {
-          search: searchQuery,
+          search: appliedFilters.search,
+          filterCategory: appliedFilters.filterCategories,
+          filterColor: appliedFilters.filterColors,
+          filterSize: appliedFilters.filterSizes,
+          stockOperator: appliedFilters.stockOperator,
+          stockValue: appliedFilters.stockValue,
           page: page + 1, // backend 1-indexado
           limit: rowsPerPage,
-          filtro: filtroCategoria !== 'Todos' ? filtroCategoria : undefined
+          filtro: appliedFilters.filtroCategoria !== 'Todos' ? appliedFilters.filtroCategoria : undefined
         }
       });
       setProdutos(response.data.products);
@@ -148,14 +196,39 @@ export default function TabelaProdutos() {
     }
     setLoading(false);
   };
-  // Função para buscar StockGroups do backend
-
 
   useEffect(() => {
-    fetchProducts();
-  }, [searchQuery, page, rowsPerPage, filtroCategoria]);
-  // Seleção dos produtos
-  // Seleção dos produtos
+    fetchProducts().then(() => {
+      setLoading(false);
+    })
+  
+  }, [appliedFilters, page, rowsPerPage]);
+
+  
+  useEffect(() => {
+    const fetchStockGroupsData = async () => {
+      try {
+        const response = await axios.get(`${API_BASE_URL}/stockgroups/`);
+        setStockGroupsData(response.data);
+      } catch (error) {
+        console.error('Erro ao buscar stock groups para filtros:', error);
+      }
+    };
+    fetchStockGroupsData();
+  }, []);
+  
+  const handleSaveGroup = async () => {
+    try {
+      await api.put(`${API_BASE_URL}/stockgroups/${groupToEdit.id}`, groupToEdit).then((r) => {
+        fetchProducts();
+      }).finally(() => {
+        setDialogCategoryOpen(false);
+      });
+    } catch (error) {
+      console.error('Erro ao salvar grupo:', error);
+    }
+  };
+
   const handleSelectAllClick = (event) => {
     if (event.target.checked) {
       const novosSelecionados = produtos.map((p) => p.id);
@@ -188,7 +261,6 @@ export default function TabelaProdutos() {
   const handleFecharModalAgrupar = () => setModalAgruparAberta(false);
   const handleStockGroupSelect = (sg) => setSelectedStockGroup(sg);
 
-  // Atualiza em massa os produtos selecionados para vincular ao StockGroup selecionado
   const handleConfirmarAgrupamento = async () => {
     if (!selectedStockGroup) return;
     try {
@@ -205,7 +277,6 @@ export default function TabelaProdutos() {
     }
   };
 
-  // Handlers para paginação
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
@@ -215,8 +286,7 @@ export default function TabelaProdutos() {
     setPage(0);
   };
 
-  // Ordenação e paginação dos produtos (já vêm do backend, mas para segurança, você pode ordenar localmente se necessário)
-  const sortedRows = produtos; // Se o backend já ordena, basta usar os produtos retornados
+  const sortedRows = produtos; 
   const paginatedRows = sortedRows;
 
   const handleConfirmarRemoverCategoria = () => {
@@ -242,60 +312,109 @@ export default function TabelaProdutos() {
     setModalRemoverAberta(false);
   };
   
+  const handleRequestSort = (event, property) => {
+    const isAsc = orderBy === property && order === 'asc';
+    setOrder(isAsc ? 'desc' : 'asc');
+    setOrderBy(property);
+  };
+
+
+  
   return (
-    <Box>
-      {/* Área de pesquisa e filtro */}
+    <Box p={2}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
-      <Autocomplete
-        multiple
-        freeSolo
-        style={{ width: '30%' }}
-        options={distinctValues(produtos, 'stockGroup.category')}
-        value={filterCategories}
-        onChange={(event, newValue) => setFilterCategories(newValue)}
-        renderTags={(value, getTagProps) =>
-          value.map((option, index) => (
-            <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
-          ))
-        }
-        renderInput={(params) => <TextField {...params} label="Filtrar por Categoria" variant="outlined" />}
-      />
-      <Autocomplete
-        multiple
-        freeSolo
-        style={{ width: '30%' }}
-        options={distinctValues(produtos, 'stockGroup.color')}
-        value={filterColors}
-        onChange={(event, newValue) => setFilterColors(newValue)}
-        renderTags={(value, getTagProps) =>
-          value.map((option, index) => (
-            <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
-          ))
-        }
-        renderInput={(params) => <TextField {...params} label="Filtrar por Cor" variant="outlined" />}
-      />
-      <Autocomplete
-        multiple
-        freeSolo
-        style={{ width: '30%' }}
-        options={distinctValues(produtos, 'stockGroup.size')}
-        value={filterSizes}
-        onChange={(event, newValue) => setFilterSizes(newValue)}
-        renderTags={(value, getTagProps) =>
-          value.map((option, index) => (
-            <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
-          ))
-        }
-        renderInput={(params) => <TextField {...params} label="Filtrar por Tamanho" variant="outlined" />}
-      />
+        <TextField
+          style={{ width: '30%' }}
+          label="Pesquisar por SKU, Título ou Categoria"
+          variant="outlined"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          fullWidth
+        />
+        <Autocomplete
+          freeSolo
+          style={{ width: '30%' }}
+          options={distinctValues(stockGroupsData, 'category')}
+          value={filterCategories}
+          onChange={(event, newValue) => setFilterCategories(newValue)}
+          renderTags={(value, getTagProps) =>
+            value.map((option, index) => (
+              <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
+            ))
+          }
+          renderInput={(params) => <TextField {...params} label="Filtrar por Categoria" variant="outlined" />}
+        />
+        <Autocomplete
+          freeSolo
+          style={{ width: '30%' }}
+          options={distinctValues(stockGroupsData, 'color')}
+          value={filterColors}
+          onChange={(event, newValue) => setFilterColors(newValue)}
+          renderTags={(value, getTagProps) =>
+            value.map((option, index) => (
+              <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
+            ))
+          }
+          renderInput={(params) => <TextField {...params} label="Filtrar por Cor" variant="outlined" />}
+        />
+        <Autocomplete
+          freeSolo
+          style={{ width: '30%' }}
+          options={distinctValues(stockGroupsData, 'size')}
+          value={filterSizes}
+          onChange={(event, newValue) => setFilterSizes(newValue)}
+          renderTags={(value, getTagProps) =>
+            value.map((option, index) => (
+              <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
+            ))
+          }
+          renderInput={(params) => <TextField {...params} label="Filtrar por Tamanho" variant="outlined" />}
+        />
+        {/* <FormControl variant="outlined" sx={{ minWidth: 150 }}>
+          <InputLabel id="stock-operator-label">Estoque</InputLabel>
+          <Select
+            labelId="stock-operator-label"
+            label="Estoque"
+            value={stockOperator}
+            onChange={(e) => setStockOperator(e.target.value)}
+          >
+            <MenuItem value="igual">Igual</MenuItem>
+            <MenuItem value="maior">Maior</MenuItem>
+            <MenuItem value="menor">Menor</MenuItem>
+          </Select>
+        </FormControl>
+        <TextField
+          label="Valor de Estoque"
+          variant="outlined"
+          type="number"
+          value={stockValue}
+          onChange={(e) => setStockValue(e.target.value)}
+        /> */}
+        {/* Botão de busca */}
+        <IconButton
+          color="primary"
+          onClick={() =>
+            setAppliedFilters({
+              search: searchQuery,
+              filterCategories: filterCategories,
+              filterColors: filterColors,
+              filterSizes: filterSizes,
+              stockOperator: stockOperator,
+              stockValue: stockValue,
+              filtroCategoria: filtroCategoria
+            })
+          }
+        >
+          <SearchOutlined />
+        </IconButton>
       </Stack>
 
-      {/* Botão para agrupar produtos selecionados */}
+
       <Box display="flex" sx={{ m: 2, gap: 4, }}>
         <Button variant="contained" onClick={handleAbrirModalAgrupar} disabled={selected.length === 0}>
           Agrupar Produtos Selecionados
         </Button>
-              {/* Botão para confirmar agrupamento */}
+
         <Button
           variant="contained"
           onClick={handleConfirmarAgrupamento}
@@ -306,6 +425,7 @@ export default function TabelaProdutos() {
       </Box>
 
       <TableContainer
+        component={Paper}
         sx={{
           width: '100%',
           overflowX: 'hidden',
@@ -315,13 +435,14 @@ export default function TabelaProdutos() {
           '& td, & th': { whiteSpace: 'nowrap' }
         }}
       >
-        <Table aria-labelledby="tabelaProdutos">
-          <TabelaCabecalho
+        <Table aria-labelledby="ProductsList">
+        <TabelaCabecalho 
+            numSelected={selected.length} 
+            rowCount={paginatedRows.length} 
+            onSelectAllClick={handleSelectAllClick} 
             order={order}
             orderBy={orderBy}
-            numSelected={selected.length}
-            rowCount={paginatedRows.length}
-            onSelectAllClick={handleSelectAllClick}
+            onRequestSort={handleRequestSort}
           />
           <TableBody>
             {paginatedRows.map((produto, index) => {
@@ -350,7 +471,7 @@ export default function TabelaProdutos() {
                     />
                   </TableCell>
                   <TableCell component="th" id={labelId} scope="row">
-                    <Link color="secondary">{produto.sku}</Link>
+                    <Typography>{produto.sku}</Typography>
                   </TableCell>
                   <TableCell>
                     <Box>
@@ -360,18 +481,23 @@ export default function TabelaProdutos() {
                   <TableCell align="right">{!produto.stockGroup ? `N/D` : produto.stockGroup.stock_value}</TableCell>
                   <TableCell>
                     {produto.stockGroup ? (
-                      <Typography variant="body2">
+                      <Link
+                        component="button"
+                        variant="body2"
+                        onClick={() => handleOpenDialogCategory(produto.stockGroup)}
+                      >
                         {produto.stockGroup.category} {produto.stockGroup.color} {produto.stockGroup.size}
-                      </Typography>
+                      </Link>
                     ) : (
                       <Typography variant="body2">Sem grupo</Typography>
                     )}
                   </TableCell>
-                  <TableCell>
+
+                  {/* <TableCell>
                     <Link href={produto.urlCompra} target="_blank" rel="noopener">
                       Acessar
                     </Link>
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               );
             })}
@@ -387,7 +513,7 @@ export default function TabelaProdutos() {
         onPageChange={handleChangePage}
         rowsPerPage={rowsPerPage}
         onRowsPerPageChange={handleChangeRowsPerPage}
-        rowsPerPageOptions={[5, 10, 20]}
+        rowsPerPageOptions={[10, 20, 50, 70, 100]}
       />
 
       {/* Modal de Seleção de StockGroup */}
@@ -398,6 +524,18 @@ export default function TabelaProdutos() {
           handleStockGroupSelect(sg);
         }}
       />
+
+    {dialogCategoryOpen && groupToEdit && (
+      <DialogCategory
+        open={dialogCategoryOpen}
+        isEditing={true}
+        currentGroup={groupToEdit}
+        setCurrentGroup={setGroupToEdit}
+        onClose={handleCloseDialogCategory}
+        handleSave={handleSaveGroup}
+      />
+    )}
+
 
       {/* Modal de Confirmação para Remoção de Categoria */}
       <Dialog open={modalRemoverAberta} onClose={handleCancelarRemoverCategoria} fullWidth maxWidth="xs">
@@ -424,6 +562,6 @@ export default function TabelaProdutos() {
   );
 }
 
-TabelaProdutos.propTypes = {};
+ProductsList.propTypes = {};
 
-export { TabelaProdutos };
+export { ProductsList };

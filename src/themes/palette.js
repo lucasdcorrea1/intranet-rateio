@@ -1,13 +1,6 @@
-// material-ui
 import { createTheme } from '@mui/material/styles';
-
-// third-party
 import { presetPalettes } from '@ant-design/colors';
-
-// project import
 import ThemeOption from './theme';
-
-// ==============================|| DEFAULT THEME - PALETTE ||============================== //
 
 export default function Palette(mode, presetColor) {
   const colors = presetPalettes;
@@ -30,7 +23,18 @@ export default function Palette(mode, presetColor) {
 
   colors.grey = [...greyPrimary, ...greyAscent, ...greyConstant];
 
+  // Se desejar, pode forçar presetColor para 'red'
+  // presetColor = 'red';
+
   const paletteColor = ThemeOption(colors, presetColor, mode);
+
+  // Sobrescreve a paleta primary para vermelho
+  paletteColor.primary = {
+    main: '#f44336',   // vermelho
+    lighter: '#fcd3c2',  // versão lighter
+    dark: '#ba000d',   // versão dark
+    contrastText: '#fff'
+  };
 
   return createTheme({
     palette: {
