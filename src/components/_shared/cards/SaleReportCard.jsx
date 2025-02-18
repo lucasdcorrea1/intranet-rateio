@@ -5,9 +5,9 @@ import Grid from '@mui/material/Grid';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import SalesChart from '../charts/SalesChart';
 
 // project import
-import SalesChart from './SalesChart';
 
 // sales report status
 const status = [

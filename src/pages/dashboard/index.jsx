@@ -15,11 +15,11 @@ import Box from '@mui/material/Box';
 // project import
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
-import MonthlyBarChart from '../../components/_shared/MonthlyBarChart';
-import ReportAreaChart from '../../components/_shared/ReportAreaChart';
-import UniqueVisitorCard from '../../components/_shared/UniqueVisitorCard';
-import SaleReportCard from '../../components/_shared/SaleReportCard';
-import OrdersTable from '../../components/_shared/ProductsTable';
+import MonthlyBarChart from '../../components/_shared/charts/MonthlyBarChart';
+import ReportAreaChart from '../../components/_shared/charts/ReportAreaChart';
+import UniqueVisitorCard from '../../components/_shared/cards/UniqueVisitorCard';
+
+import OrdersTable from '../../components/_shared/table/ProductsTable';
 
 // assets
 import GiftOutlined from '@ant-design/icons/GiftOutlined';
@@ -29,6 +29,7 @@ import avatar1 from 'assets/images/users/avatar-1.png';
 import avatar2 from 'assets/images/users/avatar-2.png';
 import avatar3 from 'assets/images/users/avatar-3.png';
 import avatar4 from 'assets/images/users/avatar-4.png';
+import SaleReportCard from 'components/_shared/cards/SaleReportCard';
 
 // avatar style
 const avatarSX = {

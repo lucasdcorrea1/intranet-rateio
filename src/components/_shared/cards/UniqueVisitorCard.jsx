@@ -9,7 +9,7 @@ import Box from '@mui/material/Box';
 
 // project import
 import MainCard from 'components/MainCard';
-import IncomeAreaChart from './IncomeAreaChart';
+import IncomeAreaChart from '../charts/IncomeAreaChart';
 
 // ==============================|| DEFAULT - UNIQUE VISITOR ||============================== //
 

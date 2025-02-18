@@ -24,7 +24,7 @@ const pages = {
     },
     {
       id: 'orders',
-      title: 'Tela de Vendas',
+      title: 'Grupos de Estoque',
       type: 'item',
       url: '/orders',
       icon: icons.CreditCardOutlined,
