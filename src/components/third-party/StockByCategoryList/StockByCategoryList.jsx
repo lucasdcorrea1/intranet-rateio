@@ -9,7 +9,7 @@ import {
   MenuItem,
   Paper,
   Select,
-
+  Button,
   Table,
   TableBody,
   TableCell,
@@ -285,6 +285,9 @@ export default function StockByCategoryList() {
         handleSave={handleSave} 
       />
 
+      <Button onClick={() => setOpenDialog(true)} variant="contained" sx={{ mb: 2 }}>
+        Adicionar Grupo
+      </Button>
       <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
         <Autocomplete
           multiple
