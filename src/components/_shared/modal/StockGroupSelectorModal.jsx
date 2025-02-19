@@ -15,7 +15,8 @@ import {
   InputLabel,
   FormControl,
   Stack,
-  Typography
+  Typography,
+  Autocomplete
 } from '@mui/material';
 import axios from 'axios';
 
@@ -62,27 +63,49 @@ const StockGroupSelectorModal = ({ open, onClose, onSelect }) => {
       <DialogTitle>Selecionar Grupo de Estoque</DialogTitle>
       <DialogContent>
         <Stack spacing={2} direction="row" sx={{ mb: 2 }}>
-          <TextField
-            label="Categoria"
-            variant="outlined"
+          <Autocomplete
+            freeSolo
+            style={{ width: '30%', marginTop: '12px' }}
+            options={distinctValues(stockGroups, 'category')}
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(event, newValue) => setCategoryFilter(newValue)}
+            renderTags={(value, getTagProps) =>
+              value.map((option, index) => (
+                <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
+              ))
+            }
+            renderInput={(params) => <TextField {...params} label="Filtrar por Categoria" variant="outlined" />}
           />
-          <TextField
-            label="Cor"
-            variant="outlined"
+
+          <Autocomplete
+            freeSolo
+            style={{ width: '30%', marginTop: '12px' }}
+            options={distinctValues(stockGroups, 'color')}
             value={colorFilter}
-            onChange={(e) => setColorFilter(e.target.value)}
+            onChange={(event, newValue) => setColorFilter(newValue)}
+            renderTags={(value, getTagProps) =>
+              value.map((option, index) => (
+                <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
+              ))
+            }
+            renderInput={(params) => <TextField {...params} label="Filtrar por Cor" variant="outlined" />}
           />
-          <TextField
-            label="Tamanho"
-            variant="outlined"
+          <Autocomplete
+            freeSolo
+            style={{ width: '30%', marginTop: '12px' }}
+            options={distinctValues(stockGroups, 'size')}
             value={sizeFilter}
-            onChange={(e) => setSizeFilter(e.target.value)}
+            onChange={(event, newValue) => setSizeFilter(newValue)}
+            renderTags={(value, getTagProps) =>
+              value.map((option, index) => (
+                <Chip key={option} variant="outlined" label={option} {...getTagProps({ index })} />
+              ))
+            }
+            renderInput={(params) => <TextField {...params} label="Filtrar por Tamanho" variant="outlined" />}
           />
         </Stack>
-        <Box sx={{ maxHeight: 400, overflow: 'auto' }}>
-          <Table stickyHeader size="small">
+        <Box sx={{ maxHeight: 300, overflow: 'auto' }}>
+          <Table size="small">
             <TableHead>
               <TableRow>
                 <TableCell>ID</TableCell>
@@ -90,6 +113,7 @@ const StockGroupSelectorModal = ({ open, onClose, onSelect }) => {
                 <TableCell>Categoria</TableCell>
                 <TableCell>Cor</TableCell>
                 <TableCell>Tamanho</TableCell>
+                <TableCell>Estoque</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -108,6 +132,7 @@ const StockGroupSelectorModal = ({ open, onClose, onSelect }) => {
                   <TableCell>{sg.category || '-'}</TableCell>
                   <TableCell>{sg.color || '-'}</TableCell>
                   <TableCell>{sg.size || '-'}</TableCell>
+                  <TableCell>{sg.stock_value || 0}</TableCell>
                 </TableRow>
               ))}
               {filteredStockGroups.length === 0 && (
@@ -128,4 +153,11 @@ const StockGroupSelectorModal = ({ open, onClose, onSelect }) => {
   );
 };
 
+function distinctValues(array, field) {
+  const set = new Set();
+  array.forEach((item) => {
+    if (item[field]) set.add(item[field]);
+  });
+  return Array.from(set);
+}
 export default StockGroupSelectorModal;

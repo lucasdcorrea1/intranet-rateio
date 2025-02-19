@@ -289,7 +289,7 @@ export default function StockByCategoryList() {
         <Autocomplete
           multiple
           freeSolo
-          style={{ width: '30%' }}
+          style={{ width: '30%', marginTop: '12px' }}
           options={distinctValues(stockGroups, 'category')}
           value={filterCategory}
           onChange={(event, newValue) => setFilterCategory(newValue)}
@@ -304,7 +304,7 @@ export default function StockByCategoryList() {
         <Autocomplete
           multiple
           freeSolo
-          style={{ width: '30%' }}
+          style={{ width: '30%', marginTop: '12px' }}
           options={distinctValues(stockGroups, 'color')}
           value={filterColor}
           onChange={(event, newValue) => setFilterColor(newValue)}
@@ -318,7 +318,7 @@ export default function StockByCategoryList() {
         <Autocomplete
           multiple
           freeSolo
-          style={{ width: '30%' }}
+          style={{ width: '30%', marginTop: '12px' }}
           options={distinctValues(stockGroups, 'size')}
           value={filterSize}
           onChange={(event, newValue) => setFilterSize(newValue)}

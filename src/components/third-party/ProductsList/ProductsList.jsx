@@ -33,7 +33,7 @@ import {
 import StockGroupSelectorModal from '../../_shared/modal/StockGroupSelectorModal';
 import DialogCategory from '../StockByCategoryList/_components/DialogCategory';
 import api from 'utils/api';
-import { SearchOutlined } from '@ant-design/icons';
+import { CloseCircleFilled, SearchOutlined } from '@ant-design/icons';
 
 
 const API_BASE_URL = 'http://localhost:8080';
@@ -74,7 +74,7 @@ const headCells = [
 // }
 
 
-function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllClick, onRequestSort }) {
+function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllClick, onRequestSort, allSelected }) {
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
   };
@@ -86,7 +86,7 @@ function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllCli
           <Checkbox
             color="primary"
             indeterminate={numSelected > 0 && numSelected < rowCount}
-            checked={rowCount > 0 && numSelected === rowCount}
+            checked={allSelected}
             onChange={onSelectAllClick}
             inputProps={{ 'aria-label': 'selecionar todos os grupos' }}
           />
@@ -107,7 +107,6 @@ function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllCli
             </TableSortLabel>
           </TableCell>
         ))}
-        {/* <TableCell>Ações</TableCell> */}
       </TableRow>
     </TableHead>
   );
@@ -119,8 +118,10 @@ TabelaCabecalho.propTypes = {
   onSelectAllClick: PropTypes.func.isRequired,
   order: PropTypes.oneOf(['asc', 'desc']).isRequired,
   orderBy: PropTypes.string.isRequired,
-  onRequestSort: PropTypes.func.isRequired
+  onRequestSort: PropTypes.func.isRequired,
+  allSelected: PropTypes.bool.isRequired
 };
+
 export default function ProductsList() {
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('sku');
@@ -227,16 +228,8 @@ export default function ProductsList() {
     } catch (error) {
       console.error('Erro ao salvar grupo:', error);
     }
-  };
+  };  
 
-  const handleSelectAllClick = (event) => {
-    if (event.target.checked) {
-      const novosSelecionados = produtos.map((p) => p.id);
-      setSelected(novosSelecionados);
-      return;
-    }
-    setSelected([]);
-  };
 
   const handleClick = (event, id) => {
     const selectedIndex = selected.indexOf(id);
@@ -277,6 +270,11 @@ export default function ProductsList() {
     }
   };
 
+  const handleCancelaAgrupamento = () => {
+    // setSelected([]);
+    setSelectedStockGroup(null);
+  }
+
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
@@ -288,6 +286,23 @@ export default function ProductsList() {
 
   const sortedRows = produtos; 
   const paginatedRows = sortedRows;
+
+  const allSelectedCurrentPage = paginatedRows.length > 0 && paginatedRows.every((item) => selected.includes(item.id));
+
+
+  const handleSelectAllClick = (event) => {
+    const currentIds = paginatedRows.map((sg) => sg.id);
+    if (event.target.checked) {
+      // Adiciona os IDs da página atual aos já selecionados, sem duplicatas.
+      const newSelected = Array.from(new Set([...selected, ...currentIds]));
+      setSelected(newSelected);
+    } else {
+      // Remove os IDs da página atual do array global.
+      const newSelected = selected.filter((id) => !currentIds.includes(id));
+      setSelected(newSelected);
+      setSelectedStockGroup(null);
+    }
+  };
 
   const handleConfirmarRemoverCategoria = () => {
     if (produtoParaRemover) {
@@ -319,12 +334,11 @@ export default function ProductsList() {
   };
 
 
-  
   return (
     <Box p={2}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
         <TextField
-          style={{ width: '30%' }}
+          style={{ width: '30%', height: '32px' }}
           label="Pesquisar por SKU, Título ou Categoria"
           variant="outlined"
           value={searchQuery}
@@ -414,14 +428,59 @@ export default function ProductsList() {
         <Button variant="contained" onClick={handleAbrirModalAgrupar} disabled={selected.length === 0}>
           Agrupar Produtos Selecionados
         </Button>
-
-        <Button
-          variant="contained"
-          onClick={handleConfirmarAgrupamento}
-          disabled={!selectedStockGroup || selected.length === 0}
-        >
-          Confirmar Agrupamento
-        </Button>
+        {selected.length > 0 && !selectedStockGroup && (
+          <Box display="flex" alignItems="center" gap={2}>
+            <Chip
+              label={`Selecionados: ${selected.length}`}
+              onDelete={() => setSelected([])}
+              deleteIcon={<CloseCircleFilled />}
+              color="primary"
+              variant="outlined"
+            />
+          </Box>
+        )}
+          {selected.length > 0 && selectedStockGroup && (
+            <Box display="flex" alignItems="center" gap={2}>
+              <Typography
+                variant="body1"
+                display="flex"
+                gap={0.5}
+              >
+                Agrupando 
+                <Typography
+                  fontWeight="bold"
+                  color="primary">{selected.length}
+                </Typography>
+                produtos à categoria
+                <Typography
+                  display="flex"
+                  gap={0.5}
+                  fontWeight="bold"
+                  color="primary"
+                >
+                  {`${selectedStockGroup.category} ${selectedStockGroup.color} ${selectedStockGroup.size}`}
+                  <Typography variant='subtitle2' color="black" fontWeight="light">({selectedStockGroup.id})</Typography>
+                </Typography>
+              </Typography>
+              <Button
+                variant="contained"
+                color="success"
+                onClick={handleConfirmarAgrupamento}
+                disabled={!selectedStockGroup || selected.length === 0}
+              >
+                Salvar
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                onClick={handleCancelaAgrupamento}
+                disabled={!selectedStockGroup || selected.length === 0}
+              >
+                Cancelar
+              </Button>
+            </Box>
+          )}
+        
       </Box>
 
       <TableContainer
@@ -437,13 +496,15 @@ export default function ProductsList() {
       >
         <Table aria-labelledby="ProductsList">
         <TabelaCabecalho 
-            numSelected={selected.length} 
-            rowCount={paginatedRows.length} 
-            onSelectAllClick={handleSelectAllClick} 
-            order={order}
-            orderBy={orderBy}
-            onRequestSort={handleRequestSort}
-          />
+          order={order}
+          orderBy={orderBy}
+          numSelected={selected.length}
+          rowCount={paginatedRows.length}
+          onSelectAllClick={handleSelectAllClick}
+          onRequestSort={handleRequestSort}
+          allSelected={allSelectedCurrentPage}
+        />
+
           <TableBody>
             {paginatedRows.map((produto, index) => {
               const isItemSelected = isSelected(produto.id);
