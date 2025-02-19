@@ -16,9 +16,9 @@ export default function AuthFooter() {
         textAlign={{ xs: 'center', sm: 'inherit' }}
       >
         <Typography variant="subtitle2" color="secondary">
-          This site is protected by{' '}
+          Site desenvolvido por{' '}
           <Typography component={Link} variant="subtitle2" href="#mantis-privacy" target="_blank" underline="hover">
-            Privacy Policy
+            Whodo Group
           </Typography>
         </Typography>
 
@@ -27,23 +27,23 @@ export default function AuthFooter() {
             variant="subtitle2"
             color="secondary"
             component={Link}
-            href="https://codedthemes.com"
+            href="#"
             target="_blank"
             underline="hover"
           >
-            Terms and Conditions
+            Quem é a Whodo Group
           </Typography>
           <Typography
             variant="subtitle2"
             color="secondary"
             component={Link}
-            href="https://codedthemes.com"
+            href="#"
             target="_blank"
             underline="hover"
           >
-            Privacy Policy
+            Politica de privacidade
           </Typography>
-          <Typography
+          {/* <Typography
             variant="subtitle2"
             color="secondary"
             component={Link}
@@ -52,7 +52,7 @@ export default function AuthFooter() {
             underline="hover"
           >
             CA Privacy Notice
-          </Typography>
+          </Typography> */}
         </Stack>
       </Stack>
     </Container>
