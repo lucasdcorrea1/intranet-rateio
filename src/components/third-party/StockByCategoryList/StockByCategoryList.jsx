@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
-
 import {
   Box,
   FormControl,
@@ -20,38 +19,20 @@ import {
   TextField,
   Typography,
   Checkbox,
-
   Chip
 } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, HistoryOutlined } from '@ant-design/icons';
 import api from 'utils/api';
 import TableSortLabel from '@mui/material/TableSortLabel';
 import DialogCategory from './_components/DialogCategory';
+import DialogCategoryEdit from './_components/DialogEditCategory';
+import DialogMovementHistory from './_components/DialogMovementHistory'; // novo componente
 
-const API_URL = 'http://localhost:8080/stockgroups';
+const API_URL = 'http://localhost:8080';
 
-function descendingComparator(a, b, orderBy) {
-  if (b[orderBy] < a[orderBy]) return -1;
-  if (b[orderBy] > a[orderBy]) return 1;
-  return 0;
-}
-function getComparator(order, orderBy) {
-  return order === 'desc'
-    ? (a, b) => descendingComparator(a, b, orderBy)
-    : (a, b) => -descendingComparator(a, b, orderBy);
-}
-function stableSort(array, comparator) {
-  const stabilizedThis = array.map((el, index) => [el, index]);
-  stabilizedThis.sort((a, b) => {
-    const order = comparator(a[0], b[0]);
-    if (order !== 0) return order;
-    return a[1] - b[1];
-  });
-  return stabilizedThis.map((el) => el[0]);
-}
+// ... funções auxiliares (descendingComparator, getComparator, stableSort) e headCells
 
-// Cabeçalhos da tabela
 const headCells = [
   { id: 'id', align: 'left', disablePadding: false, label: 'ID' },
   { id: 'name', align: 'left', disablePadding: false, label: 'Nome' },
@@ -61,6 +42,7 @@ const headCells = [
   { id: 'size', align: 'left', disablePadding: false, label: 'Tamanho' },
   { id: 'stock_value', align: 'right', disablePadding: false, label: 'Estoque' }
 ];
+
 
 function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllClick, onRequestSort }) {
   const createSortHandler = (property) => (event) => {
@@ -110,7 +92,27 @@ TabelaCabecalho.propTypes = {
   onRequestSort: PropTypes.func.isRequired
 };
 
+function descendingComparator(a, b, orderBy) {
+  if (b[orderBy] < a[orderBy]) return -1;
+  if (b[orderBy] > a[orderBy]) return 1;
+  return 0;
+}
 
+function getComparator(order, orderBy) {
+  return order === 'desc'
+    ? (a, b) => descendingComparator(a, b, orderBy)
+    : (a, b) => -descendingComparator(a, b, orderBy);
+}
+
+function stableSort(array, comparator) {
+  const stabilizedThis = array.map((el, index) => [el, index]);
+  stabilizedThis.sort((a, b) => {
+    const order = comparator(a[0], b[0]);
+    if (order !== 0) return order;
+    return a[1] - b[1];
+  });
+  return stabilizedThis.map((el) => el[0]);
+}
 export default function StockByCategoryList() {
   // Estados para os dados e filtragem
   const [stockGroups, setStockGroups] = useState([]);
@@ -121,8 +123,9 @@ export default function StockByCategoryList() {
 
   // Estados para seleção (bulk update)
   const [selected, setSelected] = useState([]);
-  // Estado para a edição via modal
+  // Estados para modais
   const [openDialog, setOpenDialog] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [currentGroup, setCurrentGroup] = useState({
     id: '',
     name: '',
@@ -132,18 +135,19 @@ export default function StockByCategoryList() {
     size: '',
     stock_value: 0
   });
-  const [isEditing, setIsEditing] = useState(false);
+  // Estado para a modal de histórico de movimentações
+  const [openHistoryModal, setOpenHistoryModal] = useState(false);
+  const [selectedStockGroupId, setSelectedStockGroupId] = useState(null);
 
   // Estados para os filtros
   const [filterCategory, setFilterCategory] = useState([]);
   const [filterColor, setFilterColor] = useState([]);
   const [filterSize, setFilterSize] = useState([]);
-  
-  const [stockOperator, setStockOperator] = useState('igual'); // "maior", "igual" ou "menor"
+  const [stockOperator, setStockOperator] = useState('igual');
   const [stockValue, setStockValue] = useState('');
 
   const [order, setOrder] = useState('asc');
-  const [orderBy, setOrderBy] = useState('id'); // ou o campo padrão desejado
+  const [orderBy, setOrderBy] = useState('id');
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -155,7 +159,7 @@ export default function StockByCategoryList() {
   const fetchStockGroups = async () => {
     setLoading(true);
     try {
-      const response = await api.get(`${API_URL}/`);
+      const response = await api.get(`${API_URL}/stockgroups/`);
       setStockGroups(response.data);
       setTotalCount(response.data.length);
     } catch (error) {
@@ -168,9 +172,6 @@ export default function StockByCategoryList() {
     fetchStockGroups();
   }, []);
 
-
-
-  // Filtragem local dos stockGroups usando os filtros definidos
   const filteredStockGroups = useMemo(() => {
     setPage(0);
     return stockGroups.filter((sg) => {
@@ -197,11 +198,9 @@ export default function StockByCategoryList() {
   const sortedRows = useMemo(() => {
     return stableSort(filteredStockGroups, getComparator(order, orderBy));
   }, [filteredStockGroups, order, orderBy]);
-  
 
-  // Paginação local
   const paginatedRows = sortedRows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-  // Selecionar/deselecionar todos os itens exibidos na página
+
   const handleSelectAllClick = (event) => {
     if (event.target.checked) {
       const novosSelecionados = paginatedRows.map((sg) => sg.id);
@@ -211,7 +210,6 @@ export default function StockByCategoryList() {
     setSelected([]);
   };
 
-  // Alternar seleção de um item
   const handleClick = (event, id) => {
     const selectedIndex = selected.indexOf(id);
     let newSelected = [];
@@ -230,7 +228,6 @@ export default function StockByCategoryList() {
     setSelected(newSelected);
   };
 
-
   const handleEdit = (group) => {
     setCurrentGroup(group);
     setIsEditing(true);
@@ -240,7 +237,7 @@ export default function StockByCategoryList() {
   const handleDelete = async (id) => {
     if (window.confirm('Tem certeza que deseja deletar este grupo?')) {
       try {
-        await api.delete(`${API_URL}/${id}/`);
+        await api.delete(`${API_URL}/stockgroups/${id}/`);
         fetchStockGroups();
       } catch (error) {
         console.error('Erro ao deletar grupo:', error);
@@ -248,21 +245,52 @@ export default function StockByCategoryList() {
     }
   };
 
+  // Função para abrir a modal de histórico, passando o stockGroupId
+  const handleViewHistory = (stockGroupId) => {
+    setSelectedStockGroupId(stockGroupId);
+    setOpenHistoryModal(true);
+  };
+
+  const handleOpenCreateStock = () => {
+    setCurrentGroup({
+      id: '',
+      name: '',
+      identifier: '',
+      category: '',
+      color: '',
+      size: '',
+      stock_value: 0
+    });
+    setIsEditing(false);
+    setOpenDialog(true);
+  };
+
   const handleSave = async () => {
     try {
-      if (isEditing) {
-        await api.put(`${API_URL}/${currentGroup.id}`, currentGroup);
-      } else {
-        const { id, ...groupWithoutId } = currentGroup;
-        await api.post(`${API_URL}/`, groupWithoutId);
-      }
-      setOpenDialog(false);
-      fetchStockGroups();
+      const { id, ...groupWithoutId } = currentGroup;
+      await api.post(`${API_URL}/stockgroups/`, groupWithoutId)
+        .then(() => {
+          fetchStockGroups();
+        }).finally(() => {
+          setOpenDialog(false);
+        });
     } catch (error) {
       console.error('Erro ao salvar grupo:', error);
     }
   };
 
+  const handleSaveStockMovement = async (movement) => {
+    try {
+      await api.post(`${API_URL}/stock-movements`, movement)
+        .then(() => {
+          fetchStockGroups();
+        }).finally(() => {
+          setOpenDialog(false);
+        });
+    } catch (error) {
+      console.error('Erro ao salvar grupo:', error);
+    }
+  };
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -275,20 +303,31 @@ export default function StockByCategoryList() {
 
   return (
     <Box sx={{ p: 2 }}>
-      <DialogCategory
-        open={openDialog}
-        onClose={() => setOpenDialog(false)}
-        currentGroup={currentGroup}
-        setCurrentGroup={setCurrentGroup}
-        isEditing={isEditing}
-        setIsEditing={setIsEditing}
-        handleSave={handleSave} 
-      />
+      {isEditing ? (
+        <DialogCategoryEdit
+          open={openDialog}
+          isEditing={isEditing}
+          currentGroup={currentGroup}
+          onClose={() => setOpenDialog(false)}
+          handleSave={handleSaveStockMovement}
+        />
+      ) : (
+        <DialogCategory
+          open={openDialog}
+          onClose={() => setOpenDialog(false)}
+          currentGroup={currentGroup}
+          setCurrentGroup={setCurrentGroup}
+          isEditing={isEditing}
+          setIsEditing={setIsEditing}
+          handleSave={handleSave}
+        />
+      )}
 
-      <Button onClick={() => setOpenDialog(true)} variant="contained" sx={{ mb: 2 }}>
+      <Button onClick={handleOpenCreateStock} variant="contained" sx={{ mb: 2 }}>
         Adicionar Grupo
       </Button>
       <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+        {/* Filtros já existentes */}
         <Autocomplete
           multiple
           freeSolo
@@ -303,7 +342,6 @@ export default function StockByCategoryList() {
           }
           renderInput={(params) => <TextField {...params} label="Filtrar por Categoria" variant="outlined" />}
         />
-
         <Autocomplete
           multiple
           freeSolo
@@ -332,7 +370,6 @@ export default function StockByCategoryList() {
           }
           renderInput={(params) => <TextField {...params} label="Filtrar por Tamanho" variant="outlined" />}
         />
-
         <FormControl variant="outlined" sx={{ minWidth: 150 }}>
           <InputLabel id="stock-operator-label">Estoque</InputLabel>
           <Select
@@ -413,6 +450,9 @@ export default function StockByCategoryList() {
                       <IconButton onClick={() => handleDelete(group.id)}>
                         <DeleteOutlined fontSize="small" />
                       </IconButton>
+                      <IconButton onClick={() => handleViewHistory(group.id)}>
+                        <HistoryOutlined fontSize="small" style={{ color: '#1976d2' }} />
+                      </IconButton>
                     </TableCell>
                   </TableRow>
                 );
@@ -438,7 +478,12 @@ export default function StockByCategoryList() {
         rowsPerPageOptions={[5, 10, 20]}
       />
 
-
+      {/* Modal de Histórico de Movimentações */}
+      <DialogMovementHistory 
+        open={openHistoryModal} 
+        onClose={() => setOpenHistoryModal(false)} 
+        stockGroupId={selectedStockGroupId} 
+      />
     </Box>
   );
 }
