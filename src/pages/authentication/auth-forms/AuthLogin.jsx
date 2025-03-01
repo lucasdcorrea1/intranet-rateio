@@ -21,15 +21,15 @@ export default function AuthLogin() {
     <Formik
       initialValues={{ email: '', password: '', submit: null }}
       validationSchema={Yup.object().shape({
-        email: Yup.string().email('Must be a valid email').max(255).required('Email is required'),
-        password: Yup.string().max(255).required('Password is required')
+        email: Yup.string().email('E-mail inválido').max(255).required('E-mail é obrigatório'),
+        password: Yup.string().max(255).required('Senha é obrigatório')
       })}
       onSubmit={async (values, { setErrors, setSubmitting }) => {
         try {
           await handleLogin(values.email, values.password);
         } catch (error) {
           setSubmitting(false);
-          setErrors({ submit: 'Invalid email or password' });
+          setErrors({ submit: 'Usuário ou senha incorretos' });
         }
       }}
     >

@@ -14,7 +14,7 @@ import IndexRedirect from './IndexRedirect';
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/">
-      {/* <Route index element={<IndexRedirect />} /> */}
+      <Route index element={<IndexRedirect />} />
 
       <Route element={<PrivateRoute />}>
         <Route path="dashboard" element={<DashboardDefault />} />
