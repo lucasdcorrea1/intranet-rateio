@@ -1,63 +1,19 @@
-import { lazy } from 'react';
-
-// project import
-import Loadable from 'components/Loadable';
+import React from 'react';
+import { Route, Routes } from 'react-router-dom';
 import Dashboard from 'layout/Dashboard';
 import OrdersDefault from 'pages/orders';
+import ProductsDefault from 'pages/products/index';
+// Outras importações, se necessário
 
-const Color = Loadable(lazy(() => import('pages/component-overview/color')));
-const Typography = Loadable(lazy(() => import('pages/component-overview/typography')));
-const Shadow = Loadable(lazy(() => import('pages/component-overview/shadows')));
-const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/index')));
-const ProductsDefault = Loadable(lazy(() => import('pages/products/index')));
-
-// render - sample page
-const SamplePage = Loadable(lazy(() => import('pages/extra-pages/sample-page')));
-
-// ==============================|| MAIN ROUTING ||============================== //
-
-const MainRoutes = {
-  path: '/',
-  element: <Dashboard />,
-  children: [
-    {
-      path: '/',
-      element: <DashboardDefault />
-    },
-    {
-      path: 'products',
-      element: <ProductsDefault />
-    },
-    {
-      path: 'orders',
-      element: <OrdersDefault />
-    },
-    {
-      path: 'color',
-      element: <Color />
-    },
-    {
-      path: 'dashboard',
-      children: [
-        {
-          path: 'default',
-          element: <DashboardDefault />
-        }
-      ]
-    },
-    {
-      path: 'sample-page',
-      element: <SamplePage />
-    },
-    {
-      path: 'shadow',
-      element: <Shadow />
-    },
-    {
-      path: 'typography',
-      element: <Typography />
-    }
-  ]
+const MainRoutes = () => {
+  return (
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="orders" element={<OrdersDefault />} />
+      <Route path="products" element={<ProductsDefault />} />
+      {/* Outras rotas privadas */}
+    </Routes>
+  );
 };
 
 export default MainRoutes;

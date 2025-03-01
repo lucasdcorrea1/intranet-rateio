@@ -134,6 +134,7 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
                   <TableCell>Data</TableCell>
                   <TableCell>Movimento</TableCell>
                   <TableCell>Justificativa</TableCell>
+                  <TableCell>N. Pedido</TableCell>
                   <TableCell>Origem</TableCell>
                 </TableRow>
               </TableHead>
@@ -152,6 +153,7 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
                         </Typography>
                       </TableCell>
                       <TableCell>{movement.justification}</TableCell>
+                      <TableCell>{movement.order_id}</TableCell>
                       <TableCell>{movement.origin}</TableCell>
                     </TableRow>
                   );

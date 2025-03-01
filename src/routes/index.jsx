@@ -1,11 +1,30 @@
-import { createBrowserRouter } from 'react-router-dom';
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Route
+} from 'react-router-dom';
 
-// project import
-import MainRoutes from './MainRoutes';
-import LoginRoutes from './LoginRoutes';
+import PrivateRoute from './PrivateRoute';
+import DashboardDefault from 'pages/dashboard';
+import OrdersDefault from 'pages/orders';
+import ProductsDefault from 'pages/products';
+import LoginPage from 'pages/authentication/login';
+import IndexRedirect from './IndexRedirect';
 
-// ==============================|| ROUTING RENDER ||============================== //
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route path="/">
+      {/* <Route index element={<IndexRedirect />} /> */}
 
-const router = createBrowserRouter([MainRoutes, LoginRoutes], { basename: import.meta.env.VITE_APP_BASE_NAME });
+      <Route element={<PrivateRoute />}>
+        <Route path="dashboard" element={<DashboardDefault />} />
+        <Route path="orders" element={<OrdersDefault />} />
+        <Route path="products" element={<ProductsDefault />} />
+      </Route>
+      <Route path="login" element={<LoginPage />} />
+      <Route path="*" element={<h1>Página não encontrada</h1>} />
+    </Route>
+  )
+);
 
 export default router;

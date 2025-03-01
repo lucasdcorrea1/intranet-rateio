@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
 // material-ui
 import Grid from '@mui/material/Grid';
@@ -8,10 +8,17 @@ import Typography from '@mui/material/Typography';
 // project import
 import AuthWrapper from './AuthWrapper';
 import AuthLogin from './auth-forms/AuthLogin';
+import { useAuth } from 'contexts/auth-reducer/auth';
 
 // ================================|| LOGIN ||================================ //
 
 export default function Login() {
+  const { state }= useAuth();
+
+  if (state.isLoggedIn) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return (
     <AuthWrapper>
       <Grid container spacing={3}>

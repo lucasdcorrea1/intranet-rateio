@@ -19,21 +19,15 @@ import {
 
 const DialogCategoryEdit = ({
   open,
-  isEditing,
   currentGroup,
   onClose,
   handleSave
 }) => {
-  // Estado para selecionar a ação: "increase" (adicionar) ou "decrease" (remover)
   const [actionType, setActionType] = useState('increase');
-  // Quantidade a alterar
   const [quantity, setQuantity] = useState(0);
-  // Justificativa (usado se for diminuir)
   const [justification, setJustification] = useState('');
-  // Preview do estoque final
   const [previewStock, setPreviewStock] = useState(currentGroup.stock_value);
 
-  // Ao abrir o diálogo, reinicia os estados de ação e quantidade
   useEffect(() => {
     setQuantity(0);
     setJustification('');
@@ -41,7 +35,6 @@ const DialogCategoryEdit = ({
     setPreviewStock(currentGroup.stock_value);
   }, [currentGroup]);
 
-  // Atualiza o preview conforme a ação e quantidade
   useEffect(() => {
     let newStock = currentGroup.stock_value;
     if (actionType === 'increase') {
@@ -53,27 +46,24 @@ const DialogCategoryEdit = ({
   }, [actionType, quantity, currentGroup.stock_value]);
 
   const onConfirm = () => {
-    // Se for diminuir, a justificativa é obrigatória
     if (actionType === 'decrease' && justification.trim() === '') {
       alert('Justificativa é obrigatória para diminuir o estoque.');
       return;
     }
-    // Monta o objeto movimento
     const movement = {
       stock_group_id: currentGroup.id,
       quantity_in: actionType === 'increase' ? Number(quantity) : 0,
       quantity_out: actionType === 'decrease' ? Number(quantity) : 0,
       justification: actionType === 'decrease' ? justification : '',
-      origin: 'internal' // ou ajuste conforme sua lógica
+      origin: 'internal'
     };
-    // Chama a função handleSave passando o movimento
     handleSave(movement);
   };
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <DialogTitle>
-        {isEditing ? 'Editar Grupo de Estoque' : 'Atualizar Estoque'}
+        Editar Grupo de Estoque
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2}>

@@ -17,7 +17,7 @@ const dashboard = {
       id: 'dashboard',
       title: 'Relatórios',
       type: 'item',
-      url: '/dashboard/default',
+      url: '/dashboard',
       icon: icons.DashboardOutlined,
       breadcrumbs: false
     }

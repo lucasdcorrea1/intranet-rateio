@@ -24,20 +24,20 @@ import {
   Autocomplete,
   Paper,
   TableSortLabel,
-  FormControl,
-  Select,
-  MenuItem,
   IconButton,
-  InputLabel
 } from '@mui/material';
 import StockGroupSelectorModal from '../../_shared/modal/StockGroupSelectorModal';
-import DialogCategory from '../StockByCategoryList/_components/DialogCategory';
-import api from 'utils/api';
-import { CloseCircleFilled, SearchOutlined } from '@ant-design/icons';
 
+import DialogCategoryEdit from '../StockByCategoryList/_components/DialogEditCategory';
+
+import {
+  CloseCircleFilled,
+  SearchOutlined
+} from '@ant-design/icons';
+
+import api from 'utils/api';
 
 const API_BASE_URL = 'http://localhost:8080';
-
 
 function distinctValues(array, fieldPath) {
   const set = new Set();
@@ -52,27 +52,13 @@ function distinctValues(array, fieldPath) {
   return Array.from(set);
 }
 
-
 const headCells = [
   { id: 'sku', align: 'left', disablePadding: false, label: 'SKU' },
   { id: 'title', align: 'left', disablePadding: true, label: 'Título' },
+  { id: 'status', align: 'right', disablePadding: false, label: 'Status' },
   { id: 'estoque', align: 'right', disablePadding: false, label: 'Estoque' },
   { id: 'categories', align: 'left', disablePadding: false, label: 'Grupo' },
 ];
-
-// function distinctValues(array, fieldPath) {
-//   const set = new Set();
-//   array.forEach((item) => {
-//     const fields = fieldPath.split('.');
-//     let value = item;
-//     fields.forEach((field) => {
-//       value = value ? value[field] : undefined;
-//     });
-//     if (value) set.add(value);
-//   });
-//   return Array.from(set);
-// }
-
 
 function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllClick, onRequestSort, allSelected }) {
   const createSortHandler = (property) => (event) => {
@@ -217,19 +203,19 @@ export default function ProductsList() {
     };
     fetchStockGroupsData();
   }, []);
-  
-  const handleSaveGroup = async () => {
+
+  const handleSaveStockMovement = async (movement) => {
     try {
-      await api.put(`${API_BASE_URL}/stockgroups/${groupToEdit.id}`, groupToEdit).then((r) => {
-        fetchProducts();
-      }).finally(() => {
-        setDialogCategoryOpen(false);
-      });
+      await api.post(`${API_URL}/stock-movements`, movement)
+        .then(() => {
+          fetchStockGroups();
+        }).finally(() => {
+          setOpenDialog(false);
+        });
     } catch (error) {
       console.error('Erro ao salvar grupo:', error);
     }
-  };  
-
+  };
 
   const handleClick = (event, id) => {
     const selectedIndex = selected.indexOf(id);
@@ -271,7 +257,6 @@ export default function ProductsList() {
   };
 
   const handleCancelaAgrupamento = () => {
-    // setSelected([]);
     setSelectedStockGroup(null);
   }
 
@@ -288,7 +273,6 @@ export default function ProductsList() {
   const paginatedRows = sortedRows;
 
   const allSelectedCurrentPage = paginatedRows.length > 0 && paginatedRows.every((item) => selected.includes(item.id));
-
 
   const handleSelectAllClick = (event) => {
     const currentIds = paginatedRows.map((sg) => sg.id);
@@ -326,13 +310,12 @@ export default function ProductsList() {
     setPendingCategorias([]);
     setModalRemoverAberta(false);
   };
-  
+
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
     setOrder(isAsc ? 'desc' : 'asc');
     setOrderBy(property);
   };
-
 
   return (
     <Box p={2}>
@@ -539,6 +522,7 @@ export default function ProductsList() {
                       <Typography noWrap>{produto.title}</Typography>
                     </Box>
                   </TableCell>
+                  <TableCell align="right">{produto.status === 'active'? 'Ativo' : 'Rascunho'}</TableCell>
                   <TableCell align="right">{!produto.stockGroup ? `N/D` : produto.stockGroup.stock_value}</TableCell>
                   <TableCell>
                     {produto.stockGroup ? (
@@ -587,13 +571,13 @@ export default function ProductsList() {
       />
 
     {dialogCategoryOpen && groupToEdit && (
-      <DialogCategory
+      <DialogCategoryEdit
         open={dialogCategoryOpen}
         isEditing={true}
         currentGroup={groupToEdit}
         setCurrentGroup={setGroupToEdit}
         onClose={handleCloseDialogCategory}
-        handleSave={handleSaveGroup}
+        handleSave={handleSaveStockMovement}
       />
     )}
 

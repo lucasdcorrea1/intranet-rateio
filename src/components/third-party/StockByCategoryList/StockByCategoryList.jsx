@@ -25,9 +25,9 @@ import Autocomplete from '@mui/material/Autocomplete';
 import { DeleteOutlined, EditOutlined, HistoryOutlined } from '@ant-design/icons';
 import api from 'utils/api';
 import TableSortLabel from '@mui/material/TableSortLabel';
-import DialogCategory from './_components/DialogCategory';
 import DialogCategoryEdit from './_components/DialogEditCategory';
 import DialogMovementHistory from './_components/DialogMovementHistory'; // novo componente
+import ExcelButtonCard from './_components/ExcelButtonCard';
 
 const API_URL = 'http://localhost:8080';
 
@@ -125,7 +125,6 @@ export default function StockByCategoryList() {
   const [selected, setSelected] = useState([]);
   // Estados para modais
   const [openDialog, setOpenDialog] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const [currentGroup, setCurrentGroup] = useState({
     id: '',
     name: '',
@@ -230,7 +229,6 @@ export default function StockByCategoryList() {
 
   const handleEdit = (group) => {
     setCurrentGroup(group);
-    setIsEditing(true);
     setOpenDialog(true);
   };
 
@@ -250,35 +248,6 @@ export default function StockByCategoryList() {
     setSelectedStockGroupId(stockGroupId);
     setOpenHistoryModal(true);
   };
-
-  const handleOpenCreateStock = () => {
-    setCurrentGroup({
-      id: '',
-      name: '',
-      identifier: '',
-      category: '',
-      color: '',
-      size: '',
-      stock_value: 0
-    });
-    setIsEditing(false);
-    setOpenDialog(true);
-  };
-
-  const handleSave = async () => {
-    try {
-      const { id, ...groupWithoutId } = currentGroup;
-      await api.post(`${API_URL}/stockgroups/`, groupWithoutId)
-        .then(() => {
-          fetchStockGroups();
-        }).finally(() => {
-          setOpenDialog(false);
-        });
-    } catch (error) {
-      console.error('Erro ao salvar grupo:', error);
-    }
-  };
-
   const handleSaveStockMovement = async (movement) => {
     try {
       await api.post(`${API_URL}/stock-movements`, movement)
@@ -302,30 +271,15 @@ export default function StockByCategoryList() {
   };
 
   return (
-    <Box sx={{ p: 2 }}>
-      {isEditing ? (
-        <DialogCategoryEdit
-          open={openDialog}
-          isEditing={isEditing}
-          currentGroup={currentGroup}
-          onClose={() => setOpenDialog(false)}
-          handleSave={handleSaveStockMovement}
-        />
-      ) : (
-        <DialogCategory
-          open={openDialog}
-          onClose={() => setOpenDialog(false)}
-          currentGroup={currentGroup}
-          setCurrentGroup={setCurrentGroup}
-          isEditing={isEditing}
-          setIsEditing={setIsEditing}
-          handleSave={handleSave}
-        />
-      )}
+    <Box>
+      <DialogCategoryEdit
+        open={openDialog}
+        currentGroup={currentGroup}
+        onClose={() => setOpenDialog(false)}
+        handleSave={handleSaveStockMovement}
+      />
+      <ExcelButtonCard/>
 
-      <Button onClick={handleOpenCreateStock} variant="contained" sx={{ mb: 2 }}>
-        Adicionar Grupo
-      </Button>
       <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
         {/* Filtros já existentes */}
         <Autocomplete
