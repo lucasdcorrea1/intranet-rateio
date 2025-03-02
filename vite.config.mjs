@@ -29,7 +29,10 @@ export default defineConfig({
     // this ensures that the browser opens upon server start
     open: true,
     // this sets a default port to 3000
-    port: 3001
+    port: 3001,
+    allowedHosts: [
+      'https://intranet-web-apps-i39i3.ondigitalocean.app'
+    ]
   },
   preview: {
     // this ensures that the browser opens upon preview start
