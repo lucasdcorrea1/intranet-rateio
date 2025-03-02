@@ -12,15 +12,11 @@ import {
   TableHead,
   TableRow,
   TextField,
-  InputLabel,
-  FormControl,
   Stack,
   Typography,
   Autocomplete
 } from '@mui/material';
-import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8080';
+import StockService from 'services/StockService';
 
 const StockGroupSelectorModal = ({ open, onClose, onSelect }) => {
   const [stockGroups, setStockGroups] = useState([]);
@@ -32,15 +28,16 @@ const StockGroupSelectorModal = ({ open, onClose, onSelect }) => {
   // Busca os StockGroups quando o modal abre
   useEffect(() => {
     if (open) {
-      axios.get(`${API_BASE_URL}/stockgroups/`)
-        .then((res) => {
-          setStockGroups(res.data);
-          setFilteredStockGroups(res.data);
+      StockService.getStockGroup()
+        .then((stockGroups) => {
+          setStockGroups(stockGroups);
+          setFilteredStockGroups(stockGroups);
+
         })
         .catch((error) => {
           console.error('Erro ao buscar StockGroups:', error);
         });
-    }
+      }
   }, [open]);
 
   // Aplica os filtros

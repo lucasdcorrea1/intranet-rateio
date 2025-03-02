@@ -28,6 +28,8 @@ import TableSortLabel from '@mui/material/TableSortLabel';
 import DialogCategoryEdit from './_components/DialogEditCategory';
 import DialogMovementHistory from './_components/DialogMovementHistory'; // novo componente
 import ExcelButtonCard from './_components/ExcelButtonCard';
+import StockService from 'services/StockService';
+import StockMovement from 'services/StockMovement';
 
 const API_URL = 'http://localhost:8080';
 
@@ -158,9 +160,16 @@ export default function StockByCategoryList() {
   const fetchStockGroups = async () => {
     setLoading(true);
     try {
-      const response = await api.get(`${API_URL}/stockgroups/`);
-      setStockGroups(response.data);
-      setTotalCount(response.data.length);
+      StockService.getStockGroup()
+      .then((stockGroups) => {
+        console.log('StockGroups:', stockGroups);
+        
+        setStockGroups(stockGroups);
+        setTotalCount(stockGroups.length);
+      })
+      .catch((error) => {
+        console.error('Erro ao buscar StockGroups:', error);
+      });
     } catch (error) {
       console.error('Erro ao buscar stock groups:', error);
     }
@@ -248,12 +257,14 @@ export default function StockByCategoryList() {
     setSelectedStockGroupId(stockGroupId);
     setOpenHistoryModal(true);
   };
+
   const handleSaveStockMovement = async (movement) => {
     try {
-      await api.post(`${API_URL}/stock-movements`, movement)
+      StockMovement.updateStockGroupMovement(movement)
         .then(() => {
           fetchStockGroups();
-        }).finally(() => {
+        })
+        .finally(() => {
           setOpenDialog(false);
         });
     } catch (error) {

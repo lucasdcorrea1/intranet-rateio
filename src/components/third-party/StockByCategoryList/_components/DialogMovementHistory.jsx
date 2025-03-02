@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { CloseCircleFilled, HistoryOutlined } from '@ant-design/icons';
 import api from 'utils/api';
+import StockMovement from 'services/StockMovement';
 
 const API_URL = 'http://localhost:8080';
 
@@ -39,10 +40,11 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
     setLoading(true);
     try {
       // Monta a URL com o stockGroupId (você pode incluir também os outros filtros, se necessário)
+      StockMovement.getStockMovements(limit, offset, stockGroupId).then((res) => {
+        setMovements(res.movements);
+        setTotalCount(res.totalCount);
+      });
       const url = `${API_URL}/stock-movements?stock_group_id=${stockGroupId}`;
-      const response = await api.get(url);
-      setMovements(response.data.movements);
-      setTotalCount(response.data.totalCount);
     } catch (error) {
       console.error('Erro ao buscar movimentações:', error);
     }

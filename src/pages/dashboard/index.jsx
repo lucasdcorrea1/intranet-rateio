@@ -18,7 +18,6 @@ import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 // ... outros imports que você já utiliza
 import SaleReportCard from 'components/_shared/cards/SaleReportCard';
 import { useEffect, useState } from 'react';
-import api from 'utils/api';
 
 // icons
 import GiftOutlined from '@ant-design/icons/GiftOutlined';
@@ -30,6 +29,9 @@ import avatar1 from 'assets/images/users/avatar-1.png';
 import avatar2 from 'assets/images/users/avatar-2.png';
 import avatar3 from 'assets/images/users/avatar-3.png';
 import avatar4 from 'assets/images/users/avatar-4.png';
+import ProductService from 'services/ProductService';
+import StockService from 'services/StockService';
+import StockMovement from 'services/StockMovement';
 
 const avatarSX = {
   width: 36,
@@ -45,8 +47,6 @@ const actionSX = {
   alignSelf: 'flex-start',
   transform: 'none'
 };
-
-const API_BASE_URL = 'http://localhost:8080';
 
 export default function DashboardDefault() {
   const [totalProducts, setTotalProducts] = useState(0);
@@ -89,10 +89,9 @@ export default function DashboardDefault() {
   useEffect(() => {
     const fetchProductsSummary = async () => {
       try {
-        const response = await api.get(`${API_BASE_URL}/products`, {
-          params: { page: 1, limit: 10000 }
+        ProductService.getProducts().then((res) => {
+          setTotalProducts(res.totalCount);
         });
-        setTotalProducts(response.data.totalCount);
       } catch (error) {
         console.error('Erro ao buscar produtos para summary:', error);
       }
@@ -100,11 +99,12 @@ export default function DashboardDefault() {
 
     const fetchStockGroupsSummary = async () => {
       try {
-        const response = await api.get(`${API_BASE_URL}/stockgroups/`);
-        const stockGroups = response.data;
-        const sumStockValue = stockGroups.reduce((acc, sg) => acc + sg.stock_value, 0);
-        setTotalStockGroups(stockGroups.length);
-        setTotalStockValue(sumStockValue);
+        StockService.getStockGroup().then((res) => {
+          const stockGroups = res;
+          const sumStockValue = stockGroups.reduce((acc, sg) => acc + sg.stock_value, 0);
+          setTotalStockGroups(stockGroups.length);
+          setTotalStockValue(sumStockValue);
+        })
       } catch (error) {
         console.error('Erro ao buscar stock groups:', error);
       }
@@ -112,11 +112,9 @@ export default function DashboardDefault() {
 
     const fetchMovements = async () => {
       try {
-        // Busca as últimas 10 movimentações
-        const response = await api.get(`${API_BASE_URL}/stock-movements`, {
-          params: { limit: 10, offset: 0 }
-        });
-        setMovements(response.data.movements);
+        StockMovement.getStockMovements(10, 0).then((res) => {
+          setMovements(res.movements);
+        })
       } catch (error) {
         console.error('Erro ao buscar movimentações:', error);
       }

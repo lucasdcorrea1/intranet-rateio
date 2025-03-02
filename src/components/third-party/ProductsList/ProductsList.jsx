@@ -36,6 +36,8 @@ import {
 } from '@ant-design/icons';
 
 import api from 'utils/api';
+import StockService from 'services/StockService';
+import ProductService from 'services/ProductService';
 
 const API_BASE_URL = 'http://localhost:8080';
 
@@ -163,9 +165,8 @@ export default function ProductsList() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const response = await api.get(`${API_BASE_URL}/products`, {
-        params: {
-          search: appliedFilters.search,
+      ProductService.getProducts({
+        search: appliedFilters.search,
           filterCategory: appliedFilters.filterCategories,
           filterColor: appliedFilters.filterColors,
           filterSize: appliedFilters.filterSizes,
@@ -174,10 +175,11 @@ export default function ProductsList() {
           page: page + 1, // backend 1-indexado
           limit: rowsPerPage,
           filtro: appliedFilters.filtroCategoria !== 'Todos' ? appliedFilters.filtroCategoria : undefined
-        }
-      });
-      setProdutos(response.data.products);
-      setTotalCount(response.data.totalCount);
+      })
+        .then((res) => {
+          setProdutos(res.products);
+          setTotalCount(res.totalCount);
+        })
     } catch (error) {
       console.error('Erro ao buscar produtos:', error);
     }
@@ -192,26 +194,35 @@ export default function ProductsList() {
   }, [appliedFilters, page, rowsPerPage]);
 
   
+  const fetchStockGroupsData = async () => {
+    try {
+      StockService.getStockGroup()
+        .then((stockGroups) => {
+          console.log({stockGroups});
+          
+          setStockGroupsData(stockGroups)
+        })
+        .catch((error) => {
+          console.error('Erro ao buscar StockGroups:', error);
+        });
+    } catch (error) {
+      console.error('Erro ao buscar stock groups para filtros:', error);
+    }
+  };
+
   useEffect(() => {
-    const fetchStockGroupsData = async () => {
-      try {
-        const response = await axios.get(`${API_BASE_URL}/stockgroups/`);
-        setStockGroupsData(response.data);
-      } catch (error) {
-        console.error('Erro ao buscar stock groups para filtros:', error);
-      }
-    };
     fetchStockGroupsData();
   }, []);
 
   const handleSaveStockMovement = async (movement) => {
     try {
-      await api.post(`${API_URL}/stock-movements`, movement)
-        .then(() => {
-          fetchStockGroups();
+      StockService.updateStockGroupMovement(movement)
+        .then((res) => {
+          fetchProducts();
         }).finally(() => {
-          setOpenDialog(false);
-        });
+          setDialogCategoryOpen(false);
+        })
+
     } catch (error) {
       console.error('Erro ao salvar grupo:', error);
     }
