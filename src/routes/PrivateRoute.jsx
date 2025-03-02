@@ -6,8 +6,6 @@ import DashboardLayout from 'layout/Dashboard';
 const PrivateRoute = () => {
   const { state } = useAuth();
 
-  console.log({state});
-  
   return state.isLoggedIn ? (
     <>
       <DashboardLayout>
