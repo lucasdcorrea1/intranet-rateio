@@ -198,8 +198,6 @@ export default function ProductsList() {
     try {
       StockService.getStockGroup()
         .then((stockGroups) => {
-          console.log({stockGroups});
-          
           setStockGroupsData(stockGroups)
         })
         .catch((error) => {

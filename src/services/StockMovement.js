@@ -4,9 +4,8 @@ import api from 'utils/api';
 const API_BASE_URL = 'http://localhost:8080';
 
 const StockMovement = {
-  getStockMovements: async (limit, offSet, stock_group_id) => {
+  getStockMovements: async ({limit, offSet, stock_group_id}) => {
     try {
-      console.log('Buscando stockgroups');
       const response = await api.get(`${API_BASE_URL}/stock-movements`, {
         params: { limit, offSet, stock_group_id }
       });

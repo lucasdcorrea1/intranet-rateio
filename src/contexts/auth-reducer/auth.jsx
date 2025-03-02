@@ -41,7 +41,6 @@ const authReducer = (state, action) => {
         token,
         isInitialized: true
       };
-      console.log('Novo state (LOGIN):', newState);
       return newState;
     }
     case LOGOUT: {
@@ -52,7 +51,6 @@ const authReducer = (state, action) => {
         token: null,
         isInitialized: true
       };
-      console.log('Novo state (LOGOUT):', logoutState);
       return logoutState;
     }
     default:

@@ -4,7 +4,7 @@ import axios from 'axios';
 const API_BASE_URL = 'http://localhost:8080';
 
 const ProductService = {
-  getProducts: async (
+  getProducts: async ({
     search,
     filterCategory,
     filtercolor,
@@ -13,8 +13,8 @@ const ProductService = {
     stockValue,
     page,
     limit,
-    filtro) => {
-      console.log('Buscando produtos');
+    filtro
+    }) => {
     const response = await axios.get(`${API_BASE_URL}/products`,
       {
         params: {

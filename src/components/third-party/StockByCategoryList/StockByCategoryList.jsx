@@ -162,8 +162,6 @@ export default function StockByCategoryList() {
     try {
       StockService.getStockGroup()
       .then((stockGroups) => {
-        console.log('StockGroups:', stockGroups);
-        
         setStockGroups(stockGroups);
         setTotalCount(stockGroups.length);
       })

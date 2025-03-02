@@ -6,7 +6,6 @@ const API_BASE_URL = 'http://localhost:8080';
 const StockService = {
   getStockGroup: async () => {
     try {
-      console.log('Buscando stockgroups');
       const response = await api.get(`${API_BASE_URL}/stockgroups/`);
 
       return response.data;
