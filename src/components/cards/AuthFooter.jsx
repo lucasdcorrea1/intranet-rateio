@@ -17,7 +17,7 @@ export default function AuthFooter() {
       >
         <Typography variant="subtitle2" color="secondary">
           Site desenvolvido por{' '}
-          <Typography component={Link} variant="subtitle2" href="#mantis-privacy" target="_blank" underline="hover">
+          <Typography component={Link} variant="subtitle2" href="#" target="_blank" underline="hover">
             Whodo Group
           </Typography>
         </Typography>
