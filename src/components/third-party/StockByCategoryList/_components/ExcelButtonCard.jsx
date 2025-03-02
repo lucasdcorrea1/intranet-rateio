@@ -99,7 +99,7 @@ export default function ExcelButtonCard() {
       </Dialog>
 
       <Typography variant="h5" gutterBottom>
-        Sincronização e Upload
+        Planilhas e Atualizações
       </Typography>
       <Grid container spacing={2} alignItems="center">
         <Grid item>

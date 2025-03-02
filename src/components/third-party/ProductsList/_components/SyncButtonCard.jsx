@@ -32,25 +32,25 @@ export default function SyncButtonsCard() {
     setLoadingSync(false);
   };
 
-  const handleCSVChange = (event) => {
-    if (event.target.files && event.target.files[0]) {
-      setCsvFile(event.target.files[0]);
-    }
-  };
-  const handleUploadCSV = async () => {
-    if (!csvFile) return;
-    setLoadingCSV(true);
-    const startTime = Date.now();
-    try {
-      await ProductSyncService.uploadCSV(csvFile);
-      const duration = Date.now() - startTime; // duração em milissegundos
-      setUploadTime(duration);
-      setUploadModalOpen(true);
-    } catch (error) {
-      console.error('Erro no upload CSV:', error);
-    }
-    setLoadingCSV(false);
-  };
+  // const handleCSVChange = (event) => {
+  //   if (event.target.files && event.target.files[0]) {
+  //     setCsvFile(event.target.files[0]);
+  //   }
+  // };
+  // const handleUploadCSV = async () => {
+  //   if (!csvFile) return;
+  //   setLoadingCSV(true);
+  //   const startTime = Date.now();
+  //   try {
+  //     await ProductSyncService.uploadCSV(csvFile);
+  //     const duration = Date.now() - startTime; // duração em milissegundos
+  //     setUploadTime(duration);
+  //     setUploadModalOpen(true);
+  //   } catch (error) {
+  //     console.error('Erro no upload CSV:', error);
+  //   }
+  //   setLoadingCSV(false);
+  // };
   
 
   return (
@@ -84,7 +84,7 @@ export default function SyncButtonsCard() {
       </Dialog>
 
       <Typography variant="h5" gutterBottom>
-        Sincronização e Upload
+        Sincronização
       </Typography>
       <Grid container spacing={2} alignItems="center">
         <Grid item>
@@ -98,7 +98,7 @@ export default function SyncButtonsCard() {
             {loadingSync ? 'Sincronizando...' : 'Sincronizar com Shopify'}
           </Button>
         </Grid>
-        <Grid item>
+        {/* <Grid item>
           <Button
             variant="contained"
             color="secondary"
@@ -109,15 +109,15 @@ export default function SyncButtonsCard() {
             {loadingCSV ? 'Enviando CSV...' : 'Upload CSV'}
             <input type="file" accept=".csv" hidden onChange={handleCSVChange} />
           </Button>
-        </Grid>
-        {csvFile && (
+        </Grid> */}
+        {/* {csvFile && (
           <Grid item>
             <Typography variant="body2">{csvFile.name}</Typography>
             <Button variant="outlined" onClick={handleUploadCSV} disabled={loadingCSV}>
               Confirmar Upload
             </Button>
           </Grid>
-        )}
+        )} */}
       </Grid>
     </Box>
   );

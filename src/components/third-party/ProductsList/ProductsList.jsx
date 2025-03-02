@@ -38,6 +38,7 @@ import {
 import api from 'utils/api';
 import StockService from 'services/StockService';
 import ProductService from 'services/ProductService';
+import SyncButtonsCard from './_components/SyncButtonCard';
 
 const API_BASE_URL = 'http://localhost:8080';
 
@@ -327,7 +328,8 @@ export default function ProductsList() {
   };
 
   return (
-    <Box p={2}>
+    <Box>
+      <SyncButtonsCard />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
         <TextField
           style={{ width: '30%', height: '32px' }}
