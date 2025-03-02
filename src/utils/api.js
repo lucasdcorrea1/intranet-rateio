@@ -6,6 +6,9 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  if (config.url.includes('/login')) {
+    return config;
+  }
   const token = localStorage.getItem('authToken');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -20,7 +23,6 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (e) => {
-    console.log('interceptor')
     const error = e || {};
     const { response = {} } = error;
 
