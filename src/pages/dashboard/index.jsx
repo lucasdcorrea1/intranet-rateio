@@ -89,7 +89,19 @@ export default function DashboardDefault() {
   useEffect(() => {
     const fetchProductsSummary = async () => {
       try {
-        ProductService.getProducts().then((res) => {
+        ProductService.getProducts(
+          {
+            search: '',
+            filterCategory: '',
+            filtercolor: '',
+            filterSize: '',
+            stockOperator: '',
+            stockValue: '',
+            page: '',
+            limit: '',
+            filtro: ''
+          }
+        ).then((res) => {
           setTotalProducts(res.totalCount);
         });
       } catch (error) {
