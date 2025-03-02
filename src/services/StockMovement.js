@@ -1,13 +1,11 @@
 // src/services/StockMovement.js
 import api from 'utils/api';
 
-const API_BASE_URL = 'http://localhost:8080';
-
 const StockMovement = {
-  getStockMovements: async ({limit, offSet, stock_group_id}) => {
+  getStockMovements: async ({limit, offset, stockGroupId}) => {
     try {
-      const response = await api.get(`${API_BASE_URL}/stock-movements`, {
-        params: { limit, offSet, stock_group_id }
+      const response = await api.get(`/stock-movements`, {
+        params: { limit, offset, stock_group_id: stockGroupId }
       });
 
       return response.data;
@@ -19,7 +17,7 @@ const StockMovement = {
 
   updateStockGroupMovement: async (movement) => {
     try {
-      const response = await api.post(`${API_BASE_URL}/stock-movements`, movement);
+      const response = await api.post(`/stock-movements`, movement);
 
       return response.data;
     } catch (error) {
@@ -28,7 +26,6 @@ const StockMovement = {
     }
   },
 
-  
 };
 
 export default StockMovement;

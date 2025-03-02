@@ -55,7 +55,7 @@ const DialogCategoryEdit = ({
       quantity_in: actionType === 'increase' ? Number(quantity) : 0,
       quantity_out: actionType === 'decrease' ? Number(quantity) : 0,
       justification: actionType === 'decrease' ? justification : '',
-      origin: 'internal'
+      origin: 'Intranet'
     };
     handleSave(movement);
   };

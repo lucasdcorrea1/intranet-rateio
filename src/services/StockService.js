@@ -1,12 +1,10 @@
 // src/services/StockService.js
 import api from 'utils/api';
 
-const API_BASE_URL = 'http://localhost:8080';
-
 const StockService = {
   getStockGroup: async () => {
     try {
-      const response = await api.get(`${API_BASE_URL}/stockgroups/`);
+      const response = await api.get(`/stockgroups/`);
 
       return response.data;
     } catch (error) {
@@ -17,7 +15,7 @@ const StockService = {
 
   updateStockGroupMovement: async (movement) => {
     try {
-      const response = await api.post(`${API_BASE_URL}/stock-movements`, movement);
+      const response = await api.post(`/stock-movements`, movement);
 
       return response.data;
     } catch (error) {

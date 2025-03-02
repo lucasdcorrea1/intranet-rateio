@@ -1,7 +1,5 @@
 // src/services/ProductService.js
-import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8080';
+import api from 'utils/api';
 
 const ProductService = {
   getProducts: async ({
@@ -15,7 +13,7 @@ const ProductService = {
     limit,
     filtro
     }) => {
-    const response = await axios.get(`${API_BASE_URL}/products`,
+    const response = await api.get(`/products`,
       {
         params: {
           search,

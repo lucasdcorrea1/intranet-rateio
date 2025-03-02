@@ -124,7 +124,11 @@ export default function DashboardDefault() {
 
     const fetchMovements = async () => {
       try {
-        StockMovement.getStockMovements(10, 0).then((res) => {
+        StockMovement.getStockMovements({
+          limit: 10,
+          offSet: 0,
+          stock_group_id: ''
+        }).then((res) => {
           setMovements(res.movements);
         })
       } catch (error) {

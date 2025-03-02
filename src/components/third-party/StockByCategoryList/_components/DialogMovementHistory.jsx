@@ -40,7 +40,7 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
     setLoading(true);
     try {
       // Monta a URL com o stockGroupId (você pode incluir também os outros filtros, se necessário)
-      StockMovement.getStockMovements(limit, offset, stockGroupId).then((res) => {
+      StockMovement.getStockMovements({limit, offset, stockGroupId}).then((res) => {
         setMovements(res.movements);
         setTotalCount(res.totalCount);
       });
@@ -77,14 +77,14 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle
-        sx={{ display: 'flex', alignItems: 'center', backgroundColor: '#1976d2', color: '#fff' }}
+        sx={{ display: 'flex', alignItems: 'center'}}
       >
-        <HistoryOutlined sx={{ marginRight: 1 }} />
+        {/* <HistoryOutlined sx={{ marginRight: 1 }} /> */}
         Histórico de Movimentações
         <IconButton
           aria-label="close"
           onClick={onClose}
-          sx={{ position: 'absolute', right: 8, top: 8, color: '#fff' }}
+          sx={{ position: 'absolute', right: 8, top: 8, color: '#000' }}
         >
           <CloseCircleFilled />
         </IconButton>
@@ -130,7 +130,7 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
         ) : movements.length > 0 ? (
           <TableContainer component={Paper}>
             <Table>
-              <TableHead sx={{ backgroundColor: '#e3f2fd' }}>
+              <TableHead>
                 <TableRow>
                   <TableCell>ID</TableCell>
                   <TableCell>Data</TableCell>
@@ -138,6 +138,7 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
                   <TableCell>Justificativa</TableCell>
                   <TableCell>N. Pedido</TableCell>
                   <TableCell>Origem</TableCell>
+                  <TableCell>Usuário</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -157,6 +158,7 @@ const DialogMovementHistory = ({ open, onClose, stockGroupId }) => {
                       <TableCell>{movement.justification}</TableCell>
                       <TableCell>{movement.order_id}</TableCell>
                       <TableCell>{movement.origin}</TableCell>
+                      <TableCell>{movement.altered_by}</TableCell>
                     </TableRow>
                   );
                 })}
