@@ -28,9 +28,15 @@ api.interceptors.response.use(
 
     if (response.status >= 500 || !response.status) {
       const undefinedMessage = 'Tivemos um problema, tente novamente mais tarde';
-      error.message = response?.data ? (response?.data?.message || response?.data?.description) : undefinedMessage;   
+      error.message = response?.data ? (response?.data?.message || response?.data?.description) : undefinedMessage;
       // sentryReport(error);
     } else {
+      if (response.status === 401) {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+        return Promise.reject(new Error('Usuário não autenticado. Por favor, faça login.'));
+      }
       error.message = response.data.message || response.data.description;
     }
 
