@@ -137,9 +137,13 @@ export default function StockByCategoryList() {
     size: '',
     stock_value: 0
   });
+  
   // Estado para a modal de histórico de movimentações
   const [openHistoryModal, setOpenHistoryModal] = useState(false);
   const [selectedStockGroupId, setSelectedStockGroupId] = useState(null);
+
+  const [openOrderBuyModal, setOpenOrderBuyModal] = useState(false);
+  const [selectedForOrderBuy, setSelectedForOrderBuy] = useState(null);
 
   // Estados para os filtros
   const [filterCategory, setFilterCategory] = useState([]);
