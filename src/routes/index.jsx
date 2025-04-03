@@ -10,6 +10,8 @@ import OrdersDefault from 'pages/orders';
 import ProductsDefault from 'pages/products';
 import LoginPage from 'pages/authentication/login';
 import IndexRedirect from './IndexRedirect';
+import PurchaseOrderList from 'pages/purchase';
+
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -20,6 +22,7 @@ const router = createBrowserRouter(
         <Route path="dashboard" element={<DashboardDefault />} />
         <Route path="orders" element={<OrdersDefault />} />
         <Route path="products" element={<ProductsDefault />} />
+        <Route path="purchase-orders" element={<PurchaseOrderList />} />
       </Route>
       <Route path="login" element={<LoginPage />} />
       <Route path="*" element={<h1>Página não encontrada</h1>} />

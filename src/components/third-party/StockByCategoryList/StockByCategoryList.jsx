@@ -30,6 +30,7 @@ import DialogMovementHistory from './_components/DialogMovementHistory'; // novo
 import ExcelButtonCard from './_components/ExcelButtonCard';
 import StockService from 'services/StockService';
 import StockMovement from 'services/StockMovement';
+import OrderBuyModal from '../../_shared/modal/OrderBuyModal';
 
 const API_URL = 'http://localhost:8080';
 
@@ -149,6 +150,7 @@ export default function StockByCategoryList() {
 
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('id');
+  const [error, setError] = useState(null);
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -245,6 +247,7 @@ export default function StockByCategoryList() {
         await api.delete(`${API_URL}/stockgroups/${id}/`);
         fetchStockGroups();
       } catch (error) {
+        setError('Erro ao deletar grupo');
         console.error('Erro ao deletar grupo:', error);
       }
     }
@@ -254,6 +257,11 @@ export default function StockByCategoryList() {
   const handleViewHistory = (stockGroupId) => {
     setSelectedStockGroupId(stockGroupId);
     setOpenHistoryModal(true);
+  };
+
+  const handleOrderBuyClick = (stockGroupId) => {
+    setSelectedForOrderBuy(stockGroupId);
+    setOpenOrderBuyModal(true);
   };
 
   const handleSaveStockMovement = async (movement) => {
@@ -266,6 +274,7 @@ export default function StockByCategoryList() {
           setOpenDialog(false);
         });
     } catch (error) {
+      setError('Erro ao salvar movimentação');
       console.error('Erro ao salvar grupo:', error);
     }
   };
@@ -281,12 +290,36 @@ export default function StockByCategoryList() {
 
   return (
     <Box>
+      {error && (
+        <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
       <DialogCategoryEdit
         open={openDialog}
         currentGroup={currentGroup}
         onClose={() => setOpenDialog(false)}
         handleSave={handleSaveStockMovement}
       />
+
+      <DialogMovementHistory 
+        open={openHistoryModal} 
+        onClose={() => setOpenHistoryModal(false)} 
+        stockGroupId={selectedStockGroupId} 
+      />
+
+      <OrderBuyModal
+        open={openOrderBuyModal}
+        onClose={() => setOpenOrderBuyModal(false)}
+        currentGroup={stockGroups.find(g => g.id === selectedForOrderBuy) || {}}
+        handleSave={(order) => {
+          // Implemente aqui a lógica para salvar a ordem de compra
+          console.log('Ordem de compra salva:', order);
+          fetchStockGroups(); // Atualiza a lista após criar a ordem
+        }}
+      />
+
       <ExcelButtonCard/>
 
       <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
@@ -416,6 +449,19 @@ export default function StockByCategoryList() {
                       <IconButton onClick={() => handleViewHistory(group.id)}>
                         <HistoryOutlined fontSize="small" style={{ color: '#1976d2' }} />
                       </IconButton>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={() => handleOrderBuyClick(group.id)}
+                        disabled={group.stock_value > 5}
+                        sx={{
+                          ml: 1,
+                          color: group.stock_value <= 5 ? 'primary.main' : 'text.disabled',
+                          borderColor: group.stock_value <= 5 ? 'primary.main' : 'text.disabled'
+                        }}
+                      >
+                        Order Buy
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );
