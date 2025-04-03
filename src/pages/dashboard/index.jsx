@@ -1,22 +1,21 @@
-// material-ui
+
 import Avatar from '@mui/material/Avatar';
-import AvatarGroup from '@mui/material/AvatarGroup';
-import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import List from '@mui/material/List';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import ListItemText from '@mui/material/ListItemText';
-import Stack from '@mui/material/Stack';
+
 import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
+
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 
 // project import
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 // ... outros imports que você já utiliza
-import SaleReportCard from 'components/_shared/cards/SaleReportCard';
+// import SaleReportCard from 'components/_shared/cards/SaleReportCard';
 import { useEffect, useState } from 'react';
 
 // icons
@@ -25,13 +24,16 @@ import MessageOutlined from '@ant-design/icons/MessageOutlined';
 import SettingOutlined from '@ant-design/icons/SettingOutlined';
 
 // assets
-import avatar1 from 'assets/images/users/avatar-1.png';
-import avatar2 from 'assets/images/users/avatar-2.png';
-import avatar3 from 'assets/images/users/avatar-3.png';
-import avatar4 from 'assets/images/users/avatar-4.png';
+// import avatar1 from 'assets/images/users/avatar-1.png';
+// import avatar2 from 'assets/images/users/avatar-2.png';
+// import avatar3 from 'assets/images/users/avatar-3.png';
+// import avatar4 from 'assets/images/users/avatar-4.png';
 import ProductService from 'services/ProductService';
 import StockService from 'services/StockService';
 import StockMovement from 'services/StockMovement';
+import { Stack } from '@mui/system';
+import OrderBuyModal from 'components/_shared/modal/OrderBuyModal';
+import { Button, ListItem } from '@mui/material';
 
 const avatarSX = {
   width: 36,
@@ -54,7 +56,6 @@ export default function DashboardDefault() {
   const [totalStockValue, setTotalStockValue] = useState(0);
   const [movements, setMovements] = useState([]);
 
-  // Funções para mapear a origem no ícone e cores
   const getIcon = (origin) => {
     if (origin === 'internal') {
       return <SettingOutlined />;
@@ -85,7 +86,6 @@ export default function DashboardDefault() {
     }
   };
 
-  // Busca o summary de produtos
   useEffect(() => {
     const fetchProductsSummary = async () => {
       try {
@@ -141,8 +141,41 @@ export default function DashboardDefault() {
     fetchMovements();
   }, []);
 
+  const [criticalStockGroups, setCriticalStockGroups] = useState([]);
+
+  const fetchCriticalStockGroups = async () => {
+    try {
+      const res = await StockService.getStockGroup({ critical: true });
+      setCriticalStockGroups(res);
+    } catch (error) {
+      console.error('Erro ao buscar estoque crítico:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchCriticalStockGroups();
+  }, [])
+
+  const [openOrderBuyModal, setOpenOrderBuyModal] = useState(false);
+  const [selectedForOrderBuy, setSelectedForOrderBuy] = useState(null);
+
+  const handleOrderBuyClick = (stockGroupId) => {
+    setSelectedForOrderBuy(stockGroupId);
+    setOpenOrderBuyModal(true);
+  };
   return (
     <Grid container rowSpacing={4.5} columnSpacing={2.75}>
+    <OrderBuyModal
+      open={openOrderBuyModal}
+      onClose={() => setOpenOrderBuyModal(false)}
+      currentGroup={criticalStockGroups.find(g => g.id === selectedForOrderBuy) || {}}
+      refreshStockGroups={fetchCriticalStockGroups}
+      // handleSave={(order) => {
+      //   // Implemente aqui a lógica para salvar a ordem de compra
+      //   console.log('Ordem de compra salva:', order);
+      //   fetchCriticalStockGroups(); // Atualiza a lista após criar a ordem
+      // }}
+    />
       {/* Row 1 - Título e Cards de Summary */}
       <Grid item xs={12} sx={{ mb: -2.25 }}>
         <Typography variant="h5">Relatórios</Typography>
@@ -158,7 +191,7 @@ export default function DashboardDefault() {
       </Grid>
 
       {/* Row 4 - Último Card: Histórico de Movimentações */}
-      <Grid item xs={12} md={5} lg={4}>
+      <Grid item xs={12} md={5} lg={5}>
         <Grid container alignItems="center" justifyContent="space-between">
           <Grid item>
             <Typography variant="h5">Histórico de Movimentações</Typography>
@@ -180,51 +213,157 @@ export default function DashboardDefault() {
           >
             {movements.length > 0 ? (
               movements.map((movement) => (
-                <ListItemButton divider key={movement.id}>
-                  <ListItemAvatar>
-                    <Avatar
-                      sx={{
-                        color: getIconColor(movement.origin),
-                        bgcolor: getAvatarBg(movement.origin)
-                      }}
-                    >
-                      {getIcon(movement.origin)}
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={
-                      <Typography variant="subtitle1">
+                <ListItem key={movement.id} divider>
+                  <Grid container alignItems="center" spacing={2}>
+                    {/* Avatar com ícone da origem */}
+                    <Grid item xs={1}>
+                      <Avatar
+                        sx={{
+                          color: getIconColor(movement.origin),
+                          bgcolor: getAvatarBg(movement.origin)
+                        }}
+                      >
+                        {getIcon(movement.origin)}
+                      </Avatar>
+                    </Grid>
+
+                    {/* Grupo e data */}
+                    <Grid item xs={5}>
+                      <Typography variant="subtitle1" fontWeight={600}>
                         Grupo: {movement.StockGroup.name}
                       </Typography>
-                    }
-                    secondary={new Date(movement.movement_date).toLocaleString()}
-                  />
-                  <ListItemText
-                    primary={
-                      <Typography variant="subtitle1">
-                        Motivo: {movement.origin === 'internal' ? 'Interno' : movement.origin}
+                      <Typography variant="caption" color="text.secondary">
+                        {new Date(movement.movement_date).toLocaleString()}
                       </Typography>
-                    }
-                    // secondary={new Date(movement.movement_date).toLocaleString()}
-                  />
-                  <ListItemSecondaryAction>
-                    <Typography
-                      variant="subtitle1"
-                      noWrap
-                      sx={{ color: movement.quantity_in > 0 ? 'green' : 'red' }}
-                    >
-                      {movement.quantity_in > 0
-                        ? `+${movement.quantity_in}`
-                        : `-${movement.quantity_out}`}
-                    </Typography>
-                  </ListItemSecondaryAction>
-                </ListItemButton>
+                    </Grid>
+
+                    {/* Motivo da movimentação */}
+                    <Grid item xs={3}>
+                      <Typography variant="subtitle2" color="text.secondary">
+                        Motivo:{' '}
+                        <Typography component="span" fontWeight={600}>
+                          {movement.origin === 'internal' ? 'Interno' : movement.origin}
+                        </Typography>
+                      </Typography>
+                    </Grid>
+
+                    {/* Quantidade movimentada */}
+                    <Grid item xs={3} textAlign="right">
+                      <Typography
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{ color: movement.quantity_in > 0 ? 'green' : 'red' }}
+                      >
+                        {movement.quantity_in > 0
+                          ? `+${movement.quantity_in}`
+                          : `-${movement.quantity_out}`}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                </ListItem>
+
               ))
             ) : (
               <ListItemButton>
                 <ListItemText primary="Nenhuma movimentação encontrada." />
               </ListItemButton>
             )}
+          </List>
+        </MainCard>
+      </Grid>
+
+      <Grid item xs={12} md={7} lg={7}>
+        <Grid container alignItems="center" justifyContent="space-between">
+          <Grid item>
+            <Typography variant="h5">Estoque Crítico</Typography>
+          </Grid>
+        </Grid>
+        <MainCard sx={{ mt: 2 }} content={false}>
+          <List
+            component="nav"
+            sx={{
+              px: 0,
+              py: 0,
+              '& .MuiListItemButton-root': {
+                py: 1.5,
+                '& .MuiAvatar-root': avatarSX,
+                '& .MuiListItemSecondaryAction-root': { ...actionSX, position: 'relative' }
+              }
+            }}
+          >
+          {criticalStockGroups.map((group) => {
+            const isCritical = group.stock_value < group.minimum_stock;
+            const avatarColor = isCritical ? 'error.main' : 'warning.main';
+            const bgColor = isCritical ? 'error.lighter' : 'warning.lighter';
+            const statusText = isCritical ? 'Abaixo do mínimo' : 'Próximo do mínimo';
+
+            return (
+              <ListItem key={group.id}>
+                <Grid container alignItems="center" spacing={2}>
+                  {/* Ícone de alerta */}
+                  <Grid item xs={1}>
+                    <Avatar sx={{ color: avatarColor, bgcolor: bgColor }}>
+                      <ExclamationCircleOutlined />
+                    </Avatar>
+                  </Grid>
+
+                  {/* Nome e Categoria */}
+                  <Grid item xs={3}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      {group.name}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {group.category}
+                    </Typography>
+                  </Grid>
+
+                  {/* Estoque atual e mínimo */}
+                  <Grid item xs={3}>
+                    <Typography variant="body2" color="text.secondary">
+                      Estoque atual:{' '}
+                      <Typography
+                        component="span"
+                        color={isCritical ? 'error.main' : 'warning.main'}
+                        fontWeight={600}
+                      >
+                        {group.stock_value}
+                      </Typography>
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Mínimo:{' '}
+                      <Typography component="span" fontWeight={600}>
+                        {group.minimum_stock}
+                      </Typography>
+                    </Typography>
+                  </Grid>
+
+                  {/* Botão Comprar */}
+                  <Grid item xs={2}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      size="small"
+                      onClick={() => handleOrderBuyClick(group.id)}
+                    >
+                      Comprar
+                    </Button>
+                  </Grid>
+
+                  {/* Status (à direita) */}
+                  <Grid item xs={3}>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{ color: avatarColor, fontWeight: 600 }}
+                    >
+                      {statusText}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </ListItem>
+
+            );
+          })}
+
           </List>
         </MainCard>
       </Grid>

@@ -14,12 +14,13 @@ import {
 
 import {
   CloudUploadOutlined,
-  FileExcelOutlined
+  FileExcelOutlined,
+  PlusSquareOutlined
 } from '@ant-design/icons';
 
 import ExcelService from 'services/ProductSyncService';
 
-export default function ExcelButtonCard() {
+export default function ExcelButtonCard({ handleNewGroup}) {
   const [loadingDownload, setLoadingDownload] = useState(false);
   const [loadingUpload, setLoadingUpload] = useState(false);
   const [csvFile, setCsvFile] = useState(null);
@@ -99,9 +100,22 @@ export default function ExcelButtonCard() {
       </Dialog>
 
       <Typography variant="h5" gutterBottom>
-        Planilhas e Atualizações
+        Dados
       </Typography>
       <Grid container spacing={2} alignItems="center">
+        <Grid item>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={
+              <PlusSquareOutlined style={{ fontSize: 18 }} />
+            }
+            onClick={handleNewGroup}
+            disabled={loadingDownload || loadingUpload}
+          >
+            Novo Grupo
+          </Button>
+        </Grid>
         <Grid item>
           <Button
             variant="contained"

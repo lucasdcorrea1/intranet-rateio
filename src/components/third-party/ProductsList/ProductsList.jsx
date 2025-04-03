@@ -253,7 +253,7 @@ export default function ProductsList() {
   const handleConfirmarAgrupamento = async () => {
     if (!selectedStockGroup) return;
     try {
-      await axios.put(`${API_BASE_URL}/products/bulk-stock-group`, {
+      await ProductService.bulkStockGroup({
         product_ids: selected,
         stock_group_id: selectedStockGroup.id
       });
