@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import api from 'utils/api';
 import PurchaseOrderService from 'services/PurchaseOrderService';
+import SupplierForm from './SupplierForm'; // Importe o componente SupplierForm
 
 const OrderBuyModal = ({
   open,
@@ -28,8 +29,6 @@ const OrderBuyModal = ({
   const [loadingSuppliers, setLoadingSuppliers] = useState(false);
   const [newSupplierModalOpen, setNewSupplierModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [newSupplierName, setNewSupplierName] = useState('');
-  const [newSupplierDocument, setNewSupplierDocument] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isOptionEqualToValue = (option, value) => {
@@ -79,20 +78,10 @@ const OrderBuyModal = ({
     return date.toISOString().slice(0, 16);
   };
 
-  const handleSupplierCreated = async (newSupplier) => {
-    try {
-      const response = await api.post('/suppliers', {
-        name: newSupplierName,
-        document: newSupplierDocument
-      });
-      setSuppliers([...suppliers, response.data]);
-      setSelectedSupplier(response.data);
-      setNewSupplierModalOpen(false);
-      setNewSupplierName('');
-      setNewSupplierDocument('');
-    } catch (error) {
-      console.error('Erro ao criar fornecedor:', error);
-    }
+  const handleSupplierCreated = (newSupplier) => {
+    setSuppliers([...suppliers, newSupplier]);
+    setSelectedSupplier(newSupplier);
+    setNewSupplierModalOpen(false);
   };
 
   const handleConfirmOrder = async () => {
@@ -122,15 +111,12 @@ const OrderBuyModal = ({
 
     setIsSubmitting(true);
     try {
-      // Usando o PurchaseOrderService para criar a ordem
       const response = await PurchaseOrderService.createPurchaseOrder(order);
       console.log('Ordem criada com sucesso:', response);
       
-      // Mostra mensagem de sucesso e fecha a modal
       alert('Ordem feita com sucesso!');
       onClose();
       
-      // Atualiza a lista de grupos de estoque se a função foi fornecida
       if (refreshStockGroups) {
         refreshStockGroups();
       }
@@ -216,50 +202,16 @@ const OrderBuyModal = ({
         </DialogActions>
       </Dialog>
 
-      {/* Modal para novo fornecedor */}
-      <Dialog open={newSupplierModalOpen} onClose={() => setNewSupplierModalOpen(false)}>
-        <DialogTitle>Adicionar Novo Fornecedor</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            margin="dense"
-            label="Nome do Fornecedor"
-            type="text"
-            fullWidth
-            variant="standard"
-            value={newSupplierName}
-            onChange={(e) => setNewSupplierName(e.target.value)}
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            margin="dense"
-            label="CPF/CNPJ"
-            type="text"
-            fullWidth
-            variant="standard"
-            value={newSupplierDocument}
-            onChange={(e) => setNewSupplierDocument(e.target.value)}
-            inputProps={{
-              inputMode: 'numeric',
-              pattern: '[0-9]*'
-            }}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setNewSupplierModalOpen(false)}>Cancelar</Button>
-          <Button 
-            onClick={() => handleSupplierCreated({
-              name: newSupplierName,
-              document: newSupplierDocument
-            })} 
-            variant="contained" 
-            color="primary"
-            disabled={!newSupplierName || !newSupplierDocument}
-          >
-            Salvar
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {/* Modal do SupplierForm */}
+      <SupplierForm
+        open={newSupplierModalOpen}
+        onClose={() => setNewSupplierModalOpen(false)}
+        onSuccess={(newSupplier) => {
+          handleSupplierCreated(newSupplier);
+          // Se o SupplierForm já mostrar mensagem de sucesso, pode remover o alert abaixo
+          alert('Fornecedor criado com sucesso!');
+        }}
+      />
     </>
   );
 };
