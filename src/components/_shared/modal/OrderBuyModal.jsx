@@ -43,7 +43,8 @@ const OrderBuyModal = ({
           const params = searchQuery ? { search: searchQuery } : {};
           const response = await api.get('/suppliers', { params });
           setSuppliers(response.data || []);
-          
+
+          // Garantir que o fornecedor selecionado seja atualizado caso já exista na resposta
           if (selectedSupplier) {
             const updatedSupplier = response.data.find(s => s.id === selectedSupplier.id);
             if (updatedSupplier) {
@@ -202,13 +203,12 @@ const OrderBuyModal = ({
         </DialogActions>
       </Dialog>
 
-      {/* Modal do SupplierForm */}
+      {/* Modal para novo fornecedor */}
       <SupplierForm
         open={newSupplierModalOpen}
         onClose={() => setNewSupplierModalOpen(false)}
         onSuccess={(newSupplier) => {
           handleSupplierCreated(newSupplier);
-          // Se o SupplierForm já mostrar mensagem de sucesso, pode remover o alert abaixo
           alert('Fornecedor criado com sucesso!');
         }}
       />
