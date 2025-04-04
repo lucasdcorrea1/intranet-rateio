@@ -29,6 +29,15 @@ const pages = {
       url: '/orders',
       icon: icons.CreditCardOutlined,
       // target: true
+    },
+
+    {
+      id: 'purchase-orders',
+      title: 'Ordem de compra',
+      type: 'item',
+      url: '/purchase-orders',
+      icon: icons.CreditCardOutlined,
+      // target: true
     }
   ]
 };

@@ -30,6 +30,12 @@ const ProductService = {
     return response.data;
   },
 
+  
+  bulkStockGroup: async (data) => {
+    const response = await api.put('/products/bulk-stock-group', data);
+    return response.data;
+  }
+
 };
 
 export default ProductService;

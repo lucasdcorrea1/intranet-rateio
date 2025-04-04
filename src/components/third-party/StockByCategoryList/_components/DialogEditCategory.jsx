@@ -16,20 +16,24 @@ import {
   Typography,
   Paper
 } from '@mui/material';
+import StockService from 'services/StockService';
+import StockMovement from 'services/StockMovement';
 
 const DialogCategoryEdit = ({
   open,
   currentGroup,
   onClose,
-  handleSave
+  handleClose
 }) => {
   const [actionType, setActionType] = useState('increase');
   const [quantity, setQuantity] = useState(0);
+  const [minimumStock, setMinimumStock] = useState(0);
   const [justification, setJustification] = useState('');
   const [previewStock, setPreviewStock] = useState(currentGroup.stock_value);
 
   useEffect(() => {
     setQuantity(0);
+    setMinimumStock(currentGroup.minimum_stock);
     setJustification('');
     setActionType('increase');
     setPreviewStock(currentGroup.stock_value);
@@ -55,9 +59,22 @@ const DialogCategoryEdit = ({
       quantity_in: actionType === 'increase' ? Number(quantity) : 0,
       quantity_out: actionType === 'decrease' ? Number(quantity) : 0,
       justification: actionType === 'decrease' ? justification : '',
+      // minimum_stock: Number(minimumStock),
       origin: 'Intranet'
     };
-    handleSave(movement);
+
+    const stockData = {
+      ...currentGroup,
+      minimum_stock: Number(minimumStock),
+    }
+
+    StockService.updateStockGroup(currentGroup.id, stockData)
+      .finally(() => {
+        StockMovement.updateStockGroupMovement(movement)
+          .finally(() => {
+            handleClose()
+          })
+    })
   };
 
   return (
@@ -102,6 +119,13 @@ const DialogCategoryEdit = ({
             fullWidth
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
+          />
+          <TextField
+            label="Estoque Mínimo"
+            type="number"
+            fullWidth
+            value={minimumStock}
+            onChange={(e) => setMinimumStock(e.target.value)}
           />
           {actionType === 'decrease' && (
             <TextField

@@ -19,7 +19,8 @@ import {
   TextField,
   Typography,
   Checkbox,
-  Chip
+  Chip,
+  Tooltip
 } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import { DeleteOutlined, EditOutlined, HistoryOutlined } from '@ant-design/icons';
@@ -30,19 +31,24 @@ import DialogMovementHistory from './_components/DialogMovementHistory'; // novo
 import ExcelButtonCard from './_components/ExcelButtonCard';
 import StockService from 'services/StockService';
 import StockMovement from 'services/StockMovement';
+import OrderBuyModal from '../../_shared/modal/OrderBuyModal';
+import DialogCategoryCreate from './_components/DialogCreateCategory';
+import { Stack } from '@mui/system';
 
 const API_URL = 'http://localhost:8080';
 
 // ... funções auxiliares (descendingComparator, getComparator, stableSort) e headCells
 
 const headCells = [
-  { id: 'id', align: 'left', disablePadding: false, label: 'ID' },
-  { id: 'name', align: 'left', disablePadding: false, label: 'Nome' },
-  { id: 'identifier', align: 'left', disablePadding: false, label: 'Identifier' },
-  { id: 'category', align: 'left', disablePadding: false, label: 'Categoria' },
-  { id: 'color', align: 'left', disablePadding: false, label: 'Cor' },
-  { id: 'size', align: 'left', disablePadding: false, label: 'Tamanho' },
-  { id: 'stock_value', align: 'right', disablePadding: false, label: 'Estoque' }
+  { id: 'id', align: 'center', disablePadding: false, label: 'ID' },
+  { id: 'name', align: 'center', disablePadding: false, label: 'Nome' },
+  { id: 'identifier', align: 'center', disablePadding: false, label: 'Identifier' },
+  { id: 'category', align: 'center', disablePadding: false, label: 'Categoria' },
+  { id: 'color', align: 'center', disablePadding: false, label: 'Cor' },
+  { id: 'size', align: 'center', disablePadding: false, label: 'Tamanho' },
+  { id: 'stock_value', align: 'center', disablePadding: false, label: 'Estoque' },
+  { id: 'minimum_stock', align: 'center', disablePadding: false, label: 'Estoque Mínimo' }
+  
 ];
 
 
@@ -66,7 +72,7 @@ function TabelaCabecalho({ order, orderBy, numSelected, rowCount, onSelectAllCli
         {headCells.map((headCell) => (
           <TableCell
             key={headCell.id}
-            align={headCell.align}
+            align={"center"}
             padding={headCell.disablePadding ? 'none' : 'normal'}
             sortDirection={orderBy === headCell.id ? order : false}
           >
@@ -127,10 +133,12 @@ export default function StockByCategoryList() {
   const [selected, setSelected] = useState([]);
   // Estados para modais
   const [openDialog, setOpenDialog] = useState(false);
+  const [openDialogCreate, setOpenDialogCreate] = useState(false);
   const [currentGroup, setCurrentGroup] = useState({
     id: '',
     name: '',
     identifier: '',
+    minimumStock: '',
     category: '',
     color: '',
     size: '',
@@ -140,6 +148,9 @@ export default function StockByCategoryList() {
   const [openHistoryModal, setOpenHistoryModal] = useState(false);
   const [selectedStockGroupId, setSelectedStockGroupId] = useState(null);
 
+  const [openOrderBuyModal, setOpenOrderBuyModal] = useState(false);
+  const [selectedForOrderBuy, setSelectedForOrderBuy] = useState(null);
+  
   // Estados para os filtros
   const [filterCategory, setFilterCategory] = useState([]);
   const [filterColor, setFilterColor] = useState([]);
@@ -149,6 +160,7 @@ export default function StockByCategoryList() {
 
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('id');
+  const [error, setError] = useState(null);
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -245,6 +257,7 @@ export default function StockByCategoryList() {
         await api.delete(`${API_URL}/stockgroups/${id}/`);
         fetchStockGroups();
       } catch (error) {
+        setError('Erro ao deletar grupo');
         console.error('Erro ao deletar grupo:', error);
       }
     }
@@ -256,18 +269,40 @@ export default function StockByCategoryList() {
     setOpenHistoryModal(true);
   };
 
-  const handleSaveStockMovement = async (movement) => {
-    try {
-      StockMovement.updateStockGroupMovement(movement)
-        .then(() => {
-          fetchStockGroups();
-        })
-        .finally(() => {
-          setOpenDialog(false);
-        });
-    } catch (error) {
-      console.error('Erro ao salvar grupo:', error);
-    }
+  const handleCloseEdit = () => {
+    setOpenDialog(false);
+    setCurrentGroup({
+      id: '',
+      name: '',
+      identifier: '',
+      minimumStock: '',
+      category: '',
+      color: '',
+      size: '',
+      stock_value: 0
+    });
+    fetchStockGroups();
+  }
+
+  const handleClose = () => {
+    setOpenDialogCreate(false);
+    setCurrentGroup({
+      id: '',
+      name: '',
+      identifier: '',
+      minimumStock: '',
+      category: '',
+      color: '',
+      size: '',
+      stock_value: 0
+    });
+
+    fetchStockGroups();
+  };
+
+  const handleOrderBuyClick = (stockGroupId) => {
+    setSelectedForOrderBuy(stockGroupId);
+    setOpenOrderBuyModal(true);
   };
 
   const handleChangePage = (event, newPage) => {
@@ -279,15 +314,74 @@ export default function StockByCategoryList() {
     setPage(0);
   };
 
+
+  const handleNewGroup= () => {
+    setCurrentGroup({
+      id: '',
+      name: '',
+      identifier: '',
+      minimum_stock: '',
+      category: '',
+      color: '',
+      size: '',
+      stock_value: 0,
+      
+    });
+    setOpenDialogCreate(true);
+  }
+
+  const handleGetFutureStock = (group) => {
+    let quantity = null;
+    
+    if (group.purchase_orders) {
+      for (const order of group.purchase_orders) {
+        quantity += order.quantity_ordered;
+      }
+    }
+
+    return quantity;
+  }
   return (
     <Box>
+      {error && (
+        <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      <DialogCategoryCreate
+        open={openDialogCreate}
+        currentGroup={currentGroup}
+        onClose={() => setOpenDialog(false)}
+        handleClose={handleClose}
+        handleCreateSuccess={handleClose}
+      />
+
       <DialogCategoryEdit
         open={openDialog}
         currentGroup={currentGroup}
         onClose={() => setOpenDialog(false)}
-        handleSave={handleSaveStockMovement}
+        handleClose={handleCloseEdit}
       />
-      <ExcelButtonCard/>
+
+      <DialogMovementHistory 
+        open={openHistoryModal} 
+        onClose={() => setOpenHistoryModal(false)} 
+        stockGroupId={selectedStockGroupId} 
+      />
+
+      <OrderBuyModal
+        open={openOrderBuyModal}
+        onClose={handleClose}
+        currentGroup={stockGroups.find(g => g.id === selectedForOrderBuy) || {}}
+        handleSave={(order) => {
+          // Implemente aqui a lógica para salvar a ordem de compra
+          console.log('Ordem de compra salva:', order);
+          fetchStockGroups(); // Atualiza a lista após criar a ordem
+        }}
+      />
+
+      <ExcelButtonCard handleNewGroup={handleNewGroup}/>
 
       <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
         {/* Filtros já existentes */}
@@ -377,6 +471,7 @@ export default function StockByCategoryList() {
               paginatedRows.map((group, index) => {
                 const isItemSelected = selected.indexOf(group.id) !== -1;
                 const labelId = `checkbox-${index}`;
+                const quantity = handleGetFutureStock(group);
                 return (
                   <TableRow
                     hover
@@ -405,7 +500,30 @@ export default function StockByCategoryList() {
                     <TableCell>{group.category}</TableCell>
                     <TableCell>{group.color}</TableCell>
                     <TableCell>{group.size}</TableCell>
-                    <TableCell>{group.stock_value}</TableCell>
+
+                    <TableCell align="center">
+                      <Stack direction="row" spacing={0.5} justifyContent="center" alignItems="center">
+                        <Typography fontWeight={600}>{group.stock_value}</Typography>
+
+                        {quantity > 0 && (
+                          <Tooltip
+                            title={`Pedido aguardando ser entregue`}
+                            arrow
+                            placement="top"
+                          >
+                            <Typography
+                              variant="caption"
+                              color="primary"
+                              sx={{ cursor: 'pointer', fontWeight: 500 }}
+                            >
+                              (+{quantity})
+                            </Typography>
+                          </Tooltip>
+                        )}
+                      </Stack>
+                    </TableCell>
+
+                    <TableCell align='center'>{group.minimum_stock}</TableCell>
                     <TableCell>
                       <IconButton onClick={() => handleEdit(group)}>
                         <EditOutlined fontSize="small" />
@@ -416,6 +534,19 @@ export default function StockByCategoryList() {
                       <IconButton onClick={() => handleViewHistory(group.id)}>
                         <HistoryOutlined fontSize="small" style={{ color: '#1976d2' }} />
                       </IconButton>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={() => handleOrderBuyClick(group.id)}
+                        disabled={group.stock_value > 5}
+                        sx={{
+                          ml: 1,
+                          color: group.stock_value <= 5 ? 'primary.main' : 'text.disabled',
+                          borderColor: group.stock_value <= 5 ? 'primary.main' : 'text.disabled'
+                        }}
+                      >
+                        Order Buy
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );
