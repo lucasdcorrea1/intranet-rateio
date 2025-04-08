@@ -121,7 +121,6 @@ export default function DashboardDefault() {
         console.error('Erro ao buscar stock groups:', error);
       }
     };
-
     const fetchMovements = async () => {
       try {
         StockMovement.getStockMovements({
@@ -158,7 +157,7 @@ export default function DashboardDefault() {
 
   const [openOrderBuyModal, setOpenOrderBuyModal] = useState(false);
   const [selectedForOrderBuy, setSelectedForOrderBuy] = useState(null);
-
+  const toStr = (v) => String(v);
   const handleOrderBuyClick = (stockGroupId) => {
     setSelectedForOrderBuy(stockGroupId);
     setOpenOrderBuyModal(true);
@@ -181,13 +180,13 @@ export default function DashboardDefault() {
         <Typography variant="h5">Relatórios</Typography>
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={4}>
-        <AnalyticEcommerce title="Qtd. Produtos" count={totalProducts} hideExtra />
+        <AnalyticEcommerce title="Qtd. Produtos" count={toStr(totalProducts)} hideExtra />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={4}>
-        <AnalyticEcommerce title="Qtd. Categorias" count={totalStockGroups} hideExtra />
+        <AnalyticEcommerce title="Qtd. Categorias" count={toStr(totalStockGroups)} hideExtra />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={4}>
-        <AnalyticEcommerce title="Estoque Total" count={totalStockValue} hideExtra />
+        <AnalyticEcommerce title="Estoque Total" count={toStr(totalStockValue)} hideExtra />
       </Grid>
 
       {/* Row 4 - Último Card: Histórico de Movimentações */}

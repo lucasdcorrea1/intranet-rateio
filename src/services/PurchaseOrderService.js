@@ -1,6 +1,16 @@
 // src/services/PurchaseOrderService.js
 import api from 'utils/api';
 
+const sanitizeUpdatePayload = (data) => {
+  return {
+    estimated_delivery: data.estimated_delivery,
+    status: data.status,
+    supplier_id: data.supplier_id,
+    stock_group_id: data.stock_group_id,
+    quantity_ordered: data.quantity_ordered
+  };
+};
+
 const PurchaseOrderService = {
   async getPurchaseOrders({ page = 1, limit = 10, status, supplierId }) {
     try {
@@ -51,12 +61,12 @@ const PurchaseOrderService = {
     }
   },
 
-  getPurchaseOrders: async ({ 
-    page = 1, 
-    limit = 10, 
-    status, 
-    supplierId, 
-    stockGroupId 
+  getPurchaseOrders: async ({
+    page = 1,
+    limit = 10,
+    status,
+    supplierId,
+    stockGroupId
   } = {}) => {
     const response = await api.get('/api/v1/purchase-orders', {
       params: {
@@ -76,8 +86,17 @@ const PurchaseOrderService = {
   },
 
   updatePurchaseOrder: async (id, updateData) => {
-    const response = await api.put(`/api/v1/purchase-orders/${id}`, updateData);
-    return response.data;
+    try {
+      const sanitizedData = sanitizeUpdatePayload(updateData);
+      const response = await api.put(`/api/v1/purchase-orders/${id}`, sanitizedData);
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao atualizar PurchaseOrder:', {
+        error: error.response?.data || error.message,
+        updateData
+      });
+      throw error;
+    }
   },
 
   deletePurchaseOrder: async (id) => {
