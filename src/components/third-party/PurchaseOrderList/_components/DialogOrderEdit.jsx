@@ -15,6 +15,7 @@ import {
   Select,
   Paper
 } from '@mui/material';
+import PurchaseOrderService from 'services/PurchaseOrderService';
 
 const DialogOrderEdit = ({
   open,
@@ -29,7 +30,8 @@ const DialogOrderEdit = ({
     supplier_id: '',
     estimated_delivery: '',
     status: 'pendente',
-    quantity_ordered: 1
+    quantity_ordered: 1,
+    notes: ''
   });
 
   const [loading, setLoading] = useState(false);
@@ -57,7 +59,7 @@ const DialogOrderEdit = ({
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       tomorrow.setHours(12, 0, 0, 0);
-      
+
       setOrder(prev => ({
         ...prev,
         supplier_id: currentOrder?.supplier_id || '',
@@ -65,7 +67,8 @@ const DialogOrderEdit = ({
           ? formatDateTimeForInput(currentOrder.estimated_delivery)
           : formatDateTimeForInput(tomorrow),
         status: currentOrder?.status || 'pendente',
-        quantity_ordered: currentOrder?.quantity_ordered || 1
+        quantity_ordered: currentOrder?.quantity_ordered || 1,
+        notes: ''
       }));
     }
   }, [open, currentOrder]);
@@ -104,9 +107,10 @@ const DialogOrderEdit = ({
       return;
     }
 
-    // Preparar dados no formato exato que a API espera
+    const deliveryDateFormatted = deliveryDate.toISOString();
+
     const orderToSave = {
-      estimated_delivery: deliveryDate.toISOString(), // Formato ISO 8601
+      estimated_delivery: deliveryDateFormatted,
       status: order.status,
       supplier_id: Number(order.supplier_id),
       stock_group_id: Number(currentOrder?.stock_group_id || currentOrder?.stockGroup?.id),
@@ -118,6 +122,15 @@ const DialogOrderEdit = ({
 
     try {
       await handleSave(orderToSave);
+
+      if (order.status !== currentOrder.status) {
+        await PurchaseOrderService.updateStatus(currentOrder.id, {
+          status: order.status,
+          notes: order.notes || 'Alteração de status durante a edição da ordem',
+          delivery_date: deliveryDateFormatted
+        });
+      }
+
       refreshData?.();
       onClose();
     } catch (err) {
@@ -205,8 +218,22 @@ const DialogOrderEdit = ({
               <MenuItem value="aprovado">Aprovado</MenuItem>
               <MenuItem value="cancelado">Cancelado</MenuItem>
               <MenuItem value="entregue">Entregue</MenuItem>
+              <MenuItem value="em_transito">Em Trânsito</MenuItem>
             </Select>
           </FormControl>
+
+          {currentOrder && order.status !== currentOrder.status && (
+            <TextField
+              label="Justificativa da Alteração de Status *"
+              name="notes"
+              value={order.notes}
+              onChange={handleChange}
+              fullWidth
+              required
+              multiline
+              rows={3}
+            />
+          )}
         </Stack>
       </DialogContent>
       <DialogActions>
