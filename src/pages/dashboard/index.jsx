@@ -11,6 +11,9 @@ import Typography from '@mui/material/Typography';
 
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 
+// OrderBulk
+import UnifiedBulkOrderModal from 'components/_shared/modal/UnifiedBulkOrderModal';
+
 // project import
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
@@ -55,6 +58,7 @@ export default function DashboardDefault() {
   const [totalStockGroups, setTotalStockGroups] = useState(0);
   const [totalStockValue, setTotalStockValue] = useState(0);
   const [movements, setMovements] = useState([]);
+  const [openUnifiedModal, setOpenUnifiedModal] = useState(false);
 
   const getIcon = (origin) => {
     if (origin === 'internal') {
@@ -277,6 +281,13 @@ export default function DashboardDefault() {
             <Typography variant="h5">Estoque Crítico</Typography>
           </Grid>
         </Grid>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => setOpenUnifiedModal(true)}
+        >
+          Ordem em Lista
+        </Button>
         <MainCard sx={{ mt: 2 }} content={false}>
           <List
             component="nav"
@@ -366,6 +377,11 @@ export default function DashboardDefault() {
           </List>
         </MainCard>
       </Grid>
+          <UnifiedBulkOrderModal
+      open={openUnifiedModal}
+      onClose={() => setOpenUnifiedModal(false)}
+    />
     </Grid>
+    
   );
 }
