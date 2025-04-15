@@ -14,24 +14,23 @@ import PurchaseOrderService from 'services/PurchaseOrderService';
 import SupplierService from 'services/SupplierService';
 import StockService from 'services/StockService';
 import SupplierForm from '../../../_shared/modal/SupplierForm';
-import BulkOrder from './BulkOrder';
-import DialogSelectSupplier from './DialogSelectSupplier';
+import UnifiedBulkOrderModal from '../../../_shared/modal/UnifiedBulkOrderModal';
 
 export default function ExcelButtonCard({ refreshData }) {
+  // Estados para modais e feedback
   const [modalOpen, setModalOpen] = useState(false);
   const [modalContent, setModalContent] = useState({ title: '', message: '', success: false });
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [supplierModalOpen, setSupplierModalOpen] = useState(false);
+  const [unifiedBulkModalOpen, setUnifiedBulkModalOpen] = useState(false);
+
+  // Estados para dados
   const [suppliers, setSuppliers] = useState([]);
   const [stockGroups, setStockGroups] = useState([]);
   const [stockLevels, setStockLevels] = useState([]);
   const [currentStockInfo, setCurrentStockInfo] = useState(null);
 
-  const [bulkOpen, setOpen] = useState(false);
-  const [bulkSupplierModalOpen, setBulkSupplierModalOpen] = useState(false);
-  const [bulkSelectedSupplier, setBulkSelectedSupplier] = useState(null);
-  const [bulkEstimatedDate, setBulkEstimatedDate] = useState('');
-
+  // Estado para ordem individual
   const [order, setOrder] = useState({
     supplier_id: '',
     stock_group_id: '',
@@ -40,6 +39,7 @@ export default function ExcelButtonCard({ refreshData }) {
     status: 'pendente'
   });
 
+  // Efeitos para carregar dados
   useEffect(() => {
     if (orderModalOpen) {
       fetchSuppliers();
@@ -59,7 +59,7 @@ export default function ExcelButtonCard({ refreshData }) {
     }
   }, [order.stock_group_id]);
 
-  // Função para formatar a data no formato que o input datetime-local espera (YYYY-MM-DDTHH:MM)
+  // Funções auxiliares
   const formatDateTimeForInput = (date) => {
     if (!date) return '';
     const year = date.getFullYear();
@@ -101,6 +101,7 @@ export default function ExcelButtonCard({ refreshData }) {
     }
   };
 
+  // Manipuladores de eventos
   const handleChange = (e) => {
     setOrder({ ...order, [e.target.name]: e.target.value });
   };
@@ -149,9 +150,10 @@ export default function ExcelButtonCard({ refreshData }) {
     setModalOpen(true);
   };
 
+  // Renderização
   return (
     <Box sx={{ p: 2, mb: 3, border: '1px solid #eee', borderRadius: 1 }}>
-      {/* Modal de feedback genérico */}
+      {/* Modal de feedback */}
       <Dialog open={modalOpen} onClose={() => setModalOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle sx={{ color: modalContent.success ? 'success.main' : 'error.main' }}>
           {modalContent.title}
@@ -166,56 +168,61 @@ export default function ExcelButtonCard({ refreshData }) {
         </DialogActions>
       </Dialog>
 
-      <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>
-        Gerenciamento de Ordens 
-      </Typography>
-
-      <Grid container spacing={2} alignItems="center">
-        {/*<Grid item>
-          <Tooltip title="Criar nova ordem de compra">
-            <Button variant="contained" color="primary" onClick={() => setOrderModalOpen(true)}>
-              Criar Ordem de Pedido
-            </Button>
-          </Tooltip>
-        </Grid>*/}
-        <Grid item>
-          <Tooltip title="Criar múltiplas ordens em lista">
-            <Button variant="outlined" color="secondary" onClick={() => setBulkSupplierModalOpen(true)}>
-              Criar Ordem em Lista
-            </Button>
-          </Tooltip>
-        </Grid>
-      </Grid>
-
+      {/* Modal de criação de ordem individual */}
       <Dialog open={orderModalOpen} onClose={() => setOrderModalOpen(false)} fullWidth maxWidth="md">
-        {/* conteúdo da criação de ordem individual - o mesmo que você tinha antes */}
-        {/* mantido aqui intencionalmente para não encurtar o código */}
+        <DialogTitle>Criar Nova Ordem de Compra</DialogTitle>
+        <DialogContent>
+          {/* Formulário de ordem individual */}
+          {/* ... (mantenha seu formulário existente) ... */}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOrderModalOpen(false)}>Cancelar</Button>
+          <Button variant="contained" onClick={handleCreateOrder}>Criar Ordem</Button>
+        </DialogActions>
       </Dialog>
 
-      <DialogSelectSupplier
-        open={bulkSupplierModalOpen}
-        onClose={() => setBulkSupplierModalOpen(false)}
-        onConfirm={({ supplier, date }) => {
-          setBulkSelectedSupplier(supplier);
-          setBulkEstimatedDate(date);
-          setBulkSupplierModalOpen(false);
-          setOpen(true);
-        }}
+      {/* Modal de criação em lote */}
+      <UnifiedBulkOrderModal
+        open={unifiedBulkModalOpen}
+        onClose={() => setUnifiedBulkModalOpen(false)}
       />
 
-      <BulkOrder
-        open={bulkOpen}
-        onClose={() => setOpen(false)}
-        onOrdersCreated={refreshData}
-        supplier={bulkSelectedSupplier}
-        estimated_delivery={bulkEstimatedDate}
-      />
-
+      {/* Modal de criação de fornecedor */}
       <SupplierForm
         open={supplierModalOpen}
         onClose={() => setSupplierModalOpen(false)}
         onSuccess={handleSupplierCreated}
       />
+
+      {/* Interface principal */}
+      <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>
+        Gerenciamento de Ordens 
+      </Typography>
+
+      <Grid container spacing={2} alignItems="center">
+       {/* <Grid item>
+          <Tooltip title="Criar nova ordem de compra">
+            <Button 
+              variant="contained" 
+              color="primary" 
+              onClick={() => setOrderModalOpen(true)}
+            >
+              Criar Ordem Individual
+            </Button>
+          </Tooltip>
+        </Grid>*/}
+        <Grid item>
+          <Tooltip title="Criar múltiplas ordens em lista">
+            <Button 
+              variant="outlined" 
+              color="secondary" 
+              onClick={() => setUnifiedBulkModalOpen(true)}
+            >
+              Criar Ordem em Lista
+            </Button>
+          </Tooltip>
+        </Grid>
+      </Grid>
     </Box>
   );
 }
