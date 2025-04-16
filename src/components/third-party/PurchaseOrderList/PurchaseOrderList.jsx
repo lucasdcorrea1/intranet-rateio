@@ -30,6 +30,7 @@ import DialogOrderEdit from './_components/DialogOrderEdit';
 import ExcelButtonCard from './_components/ExcelButtonCard';
 import PurchaseOrderService from 'services/PurchaseOrderService';
 import SupplierService from 'services/SupplierService';
+import DialogMovementHistoryOrder from './_components/DialogMovementHistoryOrder';
 
 const headCells = [
   { id: 'id', align: 'left', label: 'ID' },
@@ -109,6 +110,9 @@ export default function PurchaseOrderList() {
   const [totalCount, setTotalCount] = useState(0);
   const [selected, setSelected] = useState([]);
   const [openDialog, setOpenDialog] = useState(false);
+  const [openHistoryModal, setOpenHistoryModal] = useState(false);
+  const [selectedPurchaseOrderId, setSelectedPurchaseOrderId] = useState(null);
+  const [filterStockGroups, setFilterStockGroups] = useState([]);
   const [currentOrder, setCurrentOrder] = useState({
     id: '',
     order_number: '',
@@ -141,8 +145,8 @@ export default function PurchaseOrderList() {
     setLoading(true);
     try {
       const data = await PurchaseOrderService.getPurchaseOrders();
-      setOrders(data);
-      setTotalCount(data.length);
+      setOrders(Array.isArray(data) ? data : []);
+      setTotalCount(Array.isArray(data) ? data.length : 0);
     } catch (error) {
       setError('Erro ao carregar pedidos de compra');
       console.error('Erro ao buscar pedidos:', error);
@@ -168,6 +172,7 @@ export default function PurchaseOrderList() {
 
   const filteredOrders = useMemo(() => {
     setPage(0);
+    if (!Array.isArray(orders)) return [];
     return orders.filter((order) => {
       // Filter by status
       const matchStatus = filterStatus.length > 0
@@ -177,6 +182,11 @@ export default function PurchaseOrderList() {
       // Filter by supplier
       const matchSupplier = filterSupplier.length > 0
         ? filterSupplier.some(id => order.supplier_id === id)
+        : true;
+
+      // Filter by stock group
+      const matchStockGroup = filterStockGroups.length > 0
+        ? filterStockGroups.some(id => order.stock_group_id === id)
         : true;
       
       // Filter by date range
@@ -194,9 +204,9 @@ export default function PurchaseOrderList() {
           (order.supplier_name && order.supplier_name.toLowerCase().includes(searchTerm.toLowerCase()))
         : true;
       
-      return matchStatus && matchSupplier && matchStartDate && matchEndDate && matchSearch;
+      return matchStatus && matchSupplier && matchStartDate && matchEndDate && matchSearch && matchStockGroup;
     });
-  }, [orders, filterStatus, filterSupplier, dateRange, searchTerm]);
+  }, [orders, filterStatus, filterSupplier, dateRange, searchTerm, filterStockGroups]);
   
   const sortedRows = useMemo(() => {
     return stableSort(filteredOrders, getComparator(order, orderBy));
@@ -320,18 +330,34 @@ export default function PurchaseOrderList() {
         suppliers={suppliers}
       />
 
+      <DialogMovementHistoryOrder 
+        open={openHistoryModal} 
+        onClose={() => setOpenHistoryModal(false)} 
+        purchaseOrderId={selectedPurchaseOrderId}
+      />
+
       <ExcelButtonCard data={filteredOrders} fileName="pedidos-de-compra" />
 
       <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-        <TextField
-          label="Buscar"
-          variant="outlined"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            endAdornment: <SearchOutlined />
+        <Autocomplete
+          multiple
+          style={{ minWidth: 250 }}
+          options={orders
+            .map((order) => order.stock_group)
+            .filter((group, index, self) => group && self.findIndex(g => g.id === group.id) === index)
+          }
+          value={filterStockGroups}
+          onChange={(event, newValue) => {
+            const selectedIds = newValue.map(group => group.id);
+            setFilterStockGroups(selectedIds);
           }}
-          sx={{ minWidth: 250 }}
+          getOptionLabel={(option) => option.name || ''}
+          renderTags={(value, getTagProps) =>
+            value.map((group, index) => (
+              <Chip key={group.id} variant="outlined" label={group.name} {...getTagProps({ index })} />
+            ))
+          }
+          renderInput={(params) => <TextField {...params} label="Filtrar por Grupo de Estoque" variant="outlined" />}
         />
 
         <Autocomplete
@@ -457,6 +483,12 @@ export default function PurchaseOrderList() {
                       </IconButton>
                       <IconButton onClick={() => handleDelete(order.id)}>
                         <DeleteOutlined fontSize="small" />
+                      </IconButton>
+                      <IconButton onClick={() => {
+                        setSelectedPurchaseOrderId(order.id);
+                        setOpenHistoryModal(true);
+                      }}>
+                        <HistoryOutlined fontSize="small" style={{ color: '#1976d2' }} />
                       </IconButton>
                     </TableCell>
                   </TableRow>

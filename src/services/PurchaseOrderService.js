@@ -1,6 +1,16 @@
 // src/services/PurchaseOrderService.js
 import api from 'utils/api';
 
+const sanitizeUpdatePayload = (data) => {
+  return {
+    estimated_delivery: data.estimated_delivery,
+    status: data.status,
+    supplier_id: data.supplier_id,
+    stock_group_id: data.stock_group_id,
+    quantity_ordered: data.quantity_ordered
+  };
+};
+
 const PurchaseOrderService = {
   async getPurchaseOrders({ page = 1, limit = 10, status, supplierId }) {
     try {
@@ -13,7 +23,6 @@ const PurchaseOrderService = {
 
       const response = await api.get('/api/v1/purchase-orders', { params });
       
-      // Verificação da estrutura de resposta
       if (!Array.isArray(response.data)) {
         throw new Error('Formato de resposta inesperado');
       }
@@ -37,10 +46,9 @@ const PurchaseOrderService = {
 
   createPurchaseOrder: async (orderData) => {
     try {
-      // Garante que o status seja sempre 'pendente'
       const payload = {
         ...orderData,
-        status: 'pendente' // Forçando o status
+        status: 'pendente'
       };
       
       const response = await api.post('/api/v1/purchase-orders', payload);
@@ -51,12 +59,12 @@ const PurchaseOrderService = {
     }
   },
 
-  getPurchaseOrders: async ({ 
-    page = 1, 
-    limit = 10, 
-    status, 
-    supplierId, 
-    stockGroupId 
+  getPurchaseOrders: async ({
+    page = 1,
+    limit = 10,
+    status,
+    supplierId,
+    stockGroupId
   } = {}) => {
     const response = await api.get('/api/v1/purchase-orders', {
       params: {
@@ -76,18 +84,42 @@ const PurchaseOrderService = {
   },
 
   updatePurchaseOrder: async (id, updateData) => {
-    const response = await api.put(`/api/v1/purchase-orders/${id}`, updateData);
+    try {
+      const sanitizedData = sanitizeUpdatePayload(updateData);
+      const response = await api.put(`/api/v1/purchase-orders/${id}`, sanitizedData);
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao atualizar PurchaseOrder:', {
+        error: error.response?.data || error.message,
+        updateData
+      });
+      throw error;
+    }
+  },
+
+  deletePurchaseOrder(id) {
+    return api.delete(`/api/v1/purchase-orders/${id}`);
+  },
+
+  updateStatus: async (id, data) => {
+    const payload = {
+      status: data.status,
+      delivery_date: data.delivery_date || null,
+      notes: data.notes
+    };
+  
+    const response = await api.put(`/api/v1/purchase-orders/${id}/status`, payload);
     return response.data;
   },
 
-  deletePurchaseOrder: async (id) => {
-    const response = await api.delete(`/api/v1/purchase-orders/${id}`);
-    return response.data;
-  },
-
-  updateStatus: async (id, newStatus) => {
-    const response = await api.patch(`/api/v1/purchase-orders/${id}/status`, { status: newStatus });
-    return response.data;
+  getStatusHistory: async (id) => {
+    try {
+      const response = await api.get(`/api/v1/purchase-orders/${id}/status-history`);
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar histórico de status:', error.response?.data || error.message);
+      throw error;
+    }
   }
 };
 

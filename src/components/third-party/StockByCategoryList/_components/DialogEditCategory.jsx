@@ -59,7 +59,7 @@ const DialogCategoryEdit = ({
       quantity_in: actionType === 'increase' ? Number(quantity) : 0,
       quantity_out: actionType === 'decrease' ? Number(quantity) : 0,
       justification: actionType === 'decrease' ? justification : '',
-      // minimum_stock: Number(minimumStock),
+      minimum_stock: Number(minimumStock),
       origin: 'Intranet'
     };
 

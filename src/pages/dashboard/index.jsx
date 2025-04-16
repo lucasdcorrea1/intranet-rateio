@@ -11,6 +11,9 @@ import Typography from '@mui/material/Typography';
 
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 
+// OrderBulk
+import UnifiedBulkOrderModal from 'components/_shared/modal/UnifiedBulkOrderModal';
+
 // project import
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
@@ -55,6 +58,7 @@ export default function DashboardDefault() {
   const [totalStockGroups, setTotalStockGroups] = useState(0);
   const [totalStockValue, setTotalStockValue] = useState(0);
   const [movements, setMovements] = useState([]);
+  const [openUnifiedModal, setOpenUnifiedModal] = useState(false);
 
   const getIcon = (origin) => {
     if (origin === 'internal') {
@@ -121,7 +125,6 @@ export default function DashboardDefault() {
         console.error('Erro ao buscar stock groups:', error);
       }
     };
-
     const fetchMovements = async () => {
       try {
         StockMovement.getStockMovements({
@@ -158,7 +161,7 @@ export default function DashboardDefault() {
 
   const [openOrderBuyModal, setOpenOrderBuyModal] = useState(false);
   const [selectedForOrderBuy, setSelectedForOrderBuy] = useState(null);
-
+  const toStr = (v) => String(v);
   const handleOrderBuyClick = (stockGroupId) => {
     setSelectedForOrderBuy(stockGroupId);
     setOpenOrderBuyModal(true);
@@ -181,13 +184,13 @@ export default function DashboardDefault() {
         <Typography variant="h5">Relatórios</Typography>
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={4}>
-        <AnalyticEcommerce title="Qtd. Produtos" count={totalProducts} hideExtra />
+        <AnalyticEcommerce title="Qtd. Produtos" count={toStr(totalProducts)} hideExtra />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={4}>
-        <AnalyticEcommerce title="Qtd. Categorias" count={totalStockGroups} hideExtra />
+        <AnalyticEcommerce title="Qtd. Categorias" count={toStr(totalStockGroups)} hideExtra />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={4}>
-        <AnalyticEcommerce title="Estoque Total" count={totalStockValue} hideExtra />
+        <AnalyticEcommerce title="Estoque Total" count={toStr(totalStockValue)} hideExtra />
       </Grid>
 
       {/* Row 4 - Último Card: Histórico de Movimentações */}
@@ -278,6 +281,13 @@ export default function DashboardDefault() {
             <Typography variant="h5">Estoque Crítico</Typography>
           </Grid>
         </Grid>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => setOpenUnifiedModal(true)}
+        >
+          Ordem em Lista
+        </Button>
         <MainCard sx={{ mt: 2 }} content={false}>
           <List
             component="nav"
@@ -367,6 +377,11 @@ export default function DashboardDefault() {
           </List>
         </MainCard>
       </Grid>
+          <UnifiedBulkOrderModal
+      open={openUnifiedModal}
+      onClose={() => setOpenUnifiedModal(false)}
+    />
     </Grid>
+    
   );
 }

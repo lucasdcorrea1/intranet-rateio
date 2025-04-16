@@ -34,6 +34,7 @@ import StockMovement from 'services/StockMovement';
 import OrderBuyModal from '../../_shared/modal/OrderBuyModal';
 import DialogCategoryCreate from './_components/DialogCreateCategory';
 import { Stack } from '@mui/system';
+import Alert from '@mui/material/Alert';
 
 const API_URL = 'http://localhost:8080';
 
@@ -254,7 +255,7 @@ export default function StockByCategoryList() {
   const handleDelete = async (id) => {
     if (window.confirm('Tem certeza que deseja deletar este grupo?')) {
       try {
-        await api.delete(`${API_URL}/stockgroups/${id}/`);
+        await api.delete(`/stockgroups/${id}`);
         fetchStockGroups();
       } catch (error) {
         setError('Erro ao deletar grupo');
